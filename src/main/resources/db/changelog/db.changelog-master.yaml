@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changeset/crate-persons.yaml
+  - include:
+      file: db/changelog/changeset/add-test-admin.yaml
+  - include:
+      file: db/changelog/changeset/create-table-users_role.yaml
+  - include:
+      file: db/changelog/changeset/03.07.25-update-admin.yaml
+  - include:
+      file: db/changelog/changeset/03.07.25-add-role-admin-for-dok.yaml

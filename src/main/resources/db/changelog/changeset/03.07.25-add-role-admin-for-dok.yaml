@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-role
+      author: GolndeAlf
+      changes:
+        - insert:
+            tableName: users_role
+            columns:
+              - column:
+                  name: id_client
+                  value: "1"
+              - column:
+                  name: roles
+                  value: "ADMIN"

@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:18.1-alpine3.23
+    container_name: cloud-storage-db
+    restart: always
+    environment:
+#      все переменные стандартные и можно посмотреть тут https://hub.docker.com/_/postgres
+      POSTGRES_USER: '${DATABASE_USER}'
+      POSTGRES_PASSWORD: '${DATABASE_PASSWORD}'
+      POSTGRES_DB: '${DATABASE_NAME}'
+    ports:
+      - '${DATABASE_PORT}:5432'
+    volumes:
+      - cloud-storage-db:/var/lib/postgresql # Какое хранилище использовать(cloud-storage-db), где мы сохраним данные БД, в случае удаления контейнера
+
+
+volumes:
+  cloud-storage-db: # команда создать виртуальное хранилище, где мы сохраним данные БД, в случае удаления контейнера с БД
+    name: 'cloud-storage-volume' # для удобства отображения имени, чтобы докер не присвоил рандомное имя

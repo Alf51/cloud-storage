@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: update-admin
+      author: GolndeAlf
+      changes:
+        - update:
+            tableName: persons
+            columns:
+              - column:
+                  name: password
+                  value: $2a$10$9dTewS4krvoQTuVF1lq.3O4UjK22uNFtN/6wIhNmmEXyhqgnxswEe
+            where: id = 1

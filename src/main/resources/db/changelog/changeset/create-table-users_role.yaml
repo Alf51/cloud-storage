@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-users-role
+      author: GolndeAlf
+      changes:
+        - createTable:
+            tableName: users_role
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: id_client
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: roles
+                  type: varchar(50)
+                  defaultValue: 'GUEST'
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: users_role
+            baseColumnNames: id_client
+            referencedTableName: persons
+            referencedColumnNames: id
+            constraintName: fk_user_role_person
+            onDelete: CASCADE

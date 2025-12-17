@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-test-admin
+      author: GolndeAlf
+      changes:
+        - insert:
+            tableName: persons
+            columns:
+              - column:
+                  name: login
+                  value: 'admin'
+              - column:
+                  name: name
+                  value: 'Vasily'
+              - column:
+                  name: password
+                  value: '123'
