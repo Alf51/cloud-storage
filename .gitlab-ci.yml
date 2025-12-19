@@ -4,28 +4,23 @@ stages:
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "main"'
+#    - if: '$CI_COMMIT_BRANCH == "main"' #  экономим минуты GitLab'а
     - when: never
 
-# это явно лишнее.. у меня нет переменных в гитлабе
 variables:
-  MAVEN_CLI_OPTS: |
-    --batch-mode 
-    --settings .m2/settings.xml
-    -Dmaven.repo.local=.m2/repository 
-    -Dmaven.repo.remote=$MAVEN_REPO_URL$MAVEN_REPO_ALL_PATH 
-    -Drepo.login=$MAVEN_REPO_USER 
-    -Drepo.pwd=$MAVEN_REPO_PASSWORD 
-    -DaltDeploymentRepository=nexus::default::$MAVEN_REPO_URL$MAVEN_REPO_PATH
-
-# мб как-то автоматизировать ? Пока так, для теста
   MAJOR_VERSION: "1"
   MINOR_VERSION: "0"
   PATCH_VERSION: "0"
-  VERSION: "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}"
+  VERSION: "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}" #todo мб как-то автоматизировать ? Пока так, для теста
 
 gradle-build:
   stage: build
+  image: gradle:9.2.1-jdk21-alpine
   script:
     - echo "Gradle build version=${VERSION}"
-    - ./gradlew clean build
+    - gradle clean build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
