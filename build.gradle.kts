@@ -34,12 +34,13 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.liquibase:liquibase-core")
+    implementation("org.postgresql:postgresql:$postgresqlVersion")
 
     implementation("org.mapstruct:mapstruct:$mapstructVersion")
     kapt("org.mapstruct:mapstruct-processor:$mapstructVersion")
 
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
-    implementation("org.postgresql:postgresql:$postgresqlVersion")
+
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -66,3 +67,4 @@ kapt {
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
