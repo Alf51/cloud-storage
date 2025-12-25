@@ -1,16 +1,18 @@
 package org.example.cloudstorage.config.security
 
-import org.example.cloudstorage.services.PersonService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpStatus
 import org.springframework.security.authentication.AuthenticationManager
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.HttpStatusEntryPoint
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.security.web.context.SecurityContextRepository
 import org.springframework.web.cors.CorsConfiguration
@@ -18,7 +20,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 @Configuration
 @EnableWebSecurity
-class SecurityConfiguration {
+class SecurityConfiguration(
+    private val auditLogoutHandler: AuditLogoutHandler
+) {
 
     @Bean
     //Spring автоматически использует этот, чтобы подменить дефолтную конфигурацию безопасности
@@ -26,14 +30,22 @@ class SecurityConfiguration {
         http
             .authorizeHttpRequests { request ->
             request
-                .requestMatchers("/auth/login").permitAll()
-                .requestMatchers("/auth/registration").permitAll()
+                .requestMatchers("/api/auth/sign-up", "/api/auth/sign-in").permitAll()
                 .anyRequest().authenticated()
+
         }
+            .exceptionHandling {eh -> eh.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))}    // когда пользователь не аутентифицирован  401
 //            Отключает CSRF-защиту (Cross-Site Request Forgery). По умолчанию Spring блокирует POST/PUT/DELETE запросы без CSRF-токена
             .csrf { csrf -> csrf.disable() }
 //            CORS браузеру обращаться к моему API с другого домена, В Spring Boot это делается через бин UrlBasedCorsConfigurationSource
             .cors { cors -> cors.configurationSource(corsCustomConfigurationSource()) }
+            .logout { logout -> logout
+                .logoutUrl("/auth/sign-out")
+                .addLogoutHandler(auditLogoutHandler)
+                .logoutSuccessHandler(CustomHttpStatusReturningLogoutSuccessHandler())
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+            } //todo а надо ли ?
 
         return http.build()
     }
