@@ -1,13 +1,17 @@
-package org.example.cloudstorage.services
+package org.example.cloudstorage.usecases.services
 
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
-import org.example.cloudstorage.dto.AuthClientDto
-import org.example.cloudstorage.dto.RegistrationPersonDto
-import org.example.cloudstorage.dto.mapper.PersonMapper
-import org.example.cloudstorage.entity.Person
-import org.example.cloudstorage.entity.Role
-import org.example.cloudstorage.repository.PersonRepository
+import org.example.cloudstorage.api.dto.AuthClientDto
+import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
+import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
+import org.example.cloudstorage.api.dto.mapper.PersonMapper
+import org.example.cloudstorage.persistence.entity.Role
+import org.example.cloudstorage.persistence.entity.repository.PersonRepository
+import org.example.cloudstorage.usecases.exceptions.AuthFailException
+import org.example.cloudstorage.usecases.exceptions.UserAlreadyExistsException
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -23,66 +27,68 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.context.annotation.Lazy
 import org.springframework.security.web.context.SecurityContextRepository
-import java.util.logging.Logger
 
 @Service
 class PersonService(
-    val personRepository: PersonRepository,
-    val passwordEncoder: PasswordEncoder,
-    val personMapper: PersonMapper,
-    val securityContextRepository: SecurityContextRepository,
+    private val personRepository: PersonRepository,
+    private val passwordEncoder: PasswordEncoder,
+    private val personMapper: PersonMapper,
+    private val securityContextRepository: SecurityContextRepository,
 //    val authenticationManager: AuthenticationManager
 ): UserDetailsService {
 
     @Autowired
     @Lazy //todo почему lazy ?
-    lateinit var authenticationManager: AuthenticationManager
+    private lateinit var authenticationManager: AuthenticationManager
 
 
     override fun loadUserByUsername(login: String?): UserDetails {
-//        todo кинуть кастомную оишбку или спринговую
+//        todo кинуть кастомную оишбку или спринговую. А надо ли кастомноу ? А нужно ли ловить любую из этих ошибок ?
         val person = personRepository.findByLogin(login!!) ?: throw UsernameNotFoundException(login)
         return User(person.login, person.password, person.roles)
+    }
+
+    fun getLogin(): String {
+        return SecurityContextHolder.getContext().authentication.name
     }
 
     @Transactional(readOnly = true)
     fun makeLogin(dto: AuthClientDto, request: HttpServletRequest, response: HttpServletResponse): Boolean {
         //todo рефакторинг в котлин стиле
         //todo добавить нормальную валидацию
-        val person = personRepository.findByLogin(dto.login)
+        val person = personRepository.findByLogin(dto.username)
         val isValidPassword = passwordEncoder.matches(dto.password, person?.password)
         if (person != null && isValidPassword) {
-            val authToken = UsernamePasswordAuthenticationToken(dto.login, dto.password)
+            val authToken = UsernamePasswordAuthenticationToken(dto.username, dto.password)
             val authentication = authenticationManager.authenticate(authToken)
             val context = SecurityContextHolder.getContext();
             context.authentication = authentication
-            request.getSession(true) // создаем сессию
+            val session = request.getSession(true) // создаем сессию
+            //todo мб вынести сохранение контеста в контродел, ниже валидации бесопасности, чтобы лоигкуи не мешать
             securityContextRepository.saveContext(context, request, response)
-            LOG.info("Session created for login: ${person.login}")
+            LOG.info("AUTH_SUCCESS: login=${dto.username} sessionId=${session.id}")
             return true
         } else {
-            //todo добавить адвейнс конролер, чтобы ловить ошибку + сделать ошибку кастомную
-            throw RuntimeException("Login is not valid")
+            throw AuthFailException(dto.username)
         }
     }
 
     @Transactional(readOnly = false)
-    fun register(personDto: RegistrationPersonDto): Person {
-        val existPerson = personRepository.findByLogin(personDto.login)
+    fun register(personDto: RegistrationPersonRequestDto): RegistrationPersonResponseDto {
+        val existPerson = personRepository.findByLogin(personDto.username)
 
         if (existPerson != null) {
-            //todo заменить на кастомную ошибку
-            throw RuntimeException("login: ${existPerson.login} is already register")
+            throw UserAlreadyExistsException(personDto.username)
         }
 
         val person = personMapper.toPerson(personDto)
-
         person.password = passwordEncoder.encode(person.password)
         person.roles += Role.USER
+        val savedPerson = personRepository.save(person)
 
-        return personRepository.save(person);
+        LOG.info("REGISTER_SUCCESS: login=${savedPerson.login}")
+        return personMapper.toRegistrationPersonResponseDto(person)
     }
-
 
     //todo используется ли ?
     private fun toGrantedAuthorityList(rolse: Set<Role>) : Collection<GrantedAuthority>  {
@@ -90,6 +96,6 @@ class PersonService(
     }
 
     companion object {
-        val LOG = Logger.getLogger(UserDetailsService::class.toString());
+        val LOG: Logger = LoggerFactory.getLogger(UserDetailsService::class.toString());
     }
 }

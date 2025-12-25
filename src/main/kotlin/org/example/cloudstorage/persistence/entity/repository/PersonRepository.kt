@@ -1,6 +1,6 @@
-package org.example.cloudstorage.repository
+package org.example.cloudstorage.persistence.entity.repository
 
-import org.example.cloudstorage.entity.Person
+import org.example.cloudstorage.persistence.entity.Person
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
