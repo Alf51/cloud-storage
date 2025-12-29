@@ -13,6 +13,14 @@ variables:
   PATCH_VERSION: "0"
   VERSION: "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}" #todo мб как-то автоматизировать ? Пока так, для теста
 
+  DOCKER_HOST: "tcp://docker:2375"
+  DOCKER_TLS_CERTDIR: ""
+  GRADLE_USER_HOME: ".gradle"
+
+services:
+  - name: docker:24.0.5-dind
+    alias: docker
+
 gradle-build:
   stage: build
   image: gradle:9.2.1-jdk21-alpine
