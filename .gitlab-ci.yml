@@ -1,11 +1,15 @@
 stages:
   - build
+  - tests
 
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 #    - if: '$CI_COMMIT_BRANCH == "main"' #  экономим минуты GitLab'а
     - when: never
+
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
 
 variables:
   MAJOR_VERSION: "1"
@@ -26,9 +30,13 @@ gradle-build:
   image: gradle:9.2.1-jdk21-alpine
   script:
     - echo "Gradle build version=${VERSION}"
-    - gradle clean build
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: manual
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      when: on_success
+    - gradle clean assemble
+
+tests:
+  stage: tests
+  image: gradle:9.2.1-jdk21-alpine
+  dependencies:
+    - gradle-build
+  script:
+    - echo "Gradle run tests"
+    - gradle test

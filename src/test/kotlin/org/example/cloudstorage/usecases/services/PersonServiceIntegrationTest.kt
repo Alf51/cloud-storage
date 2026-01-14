@@ -1,13 +1,13 @@
 package org.example.cloudstorage.usecases.services
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.assertj.core.api.Assertions.assertThat
 import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
 import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
 import org.example.cloudstorage.persistence.entity.Person
 import org.example.cloudstorage.persistence.entity.repository.PersonRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertNotNull
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection
@@ -21,7 +21,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
-import kotlin.test.assertEquals
 
 //todo грокнуть весь класс + по всем анотациям разобраться, мб ГПТ даст ссылки где про это с нуля почитать
 @Testcontainers
@@ -42,7 +41,7 @@ class PersonServiceIntegrationTest(
 
     @Test
     fun `should save user when data is valid `() {
-        val requestDto = RegistrationPersonRequestDto("dok", "123", "Ivan")
+        val requestDto = RegistrationPersonRequestDto("dok", "1234", "Ivan")
         val json: String = objectMapper.writeValueAsString(requestDto)
 
         //when
@@ -60,11 +59,11 @@ class PersonServiceIntegrationTest(
             RegistrationPersonResponseDto::class.java
         )
 
-        assertNotNull(savedPerson)
-        assertEquals(mvcResult.response.status, HttpStatus.OK.value())
-        assertEquals(bodyResult.username, requestDto.username)
-        assertEquals(savedPerson.login, requestDto.username)
-        assertEquals(savedPerson.name, requestDto.name)
+        assertThat(savedPerson).isNotNull
+        assertThat(mvcResult.response.status).isEqualTo(HttpStatus.OK.value())
+        assertThat(bodyResult.username).isEqualTo(requestDto.username)
+        assertThat(savedPerson?.login).isEqualTo(requestDto.username)
+        assertThat(savedPerson?.name).isEqualTo(requestDto.name)
     }
 
     @Test
@@ -73,11 +72,11 @@ class PersonServiceIntegrationTest(
         val existingPerson = Person()
         existingPerson.login = login
         existingPerson.name = "Alex"
-        existingPerson.password = passwordEncoder.encode("123")
+        existingPerson.password = passwordEncoder.encode("1234")
 
         personRepository.save(existingPerson)
 
-        val requestDto = RegistrationPersonRequestDto(login, "123", "Ivan")
+        val requestDto = RegistrationPersonRequestDto(login, "1234", "Ivan")
         val json: String = objectMapper.writeValueAsString(requestDto)
 
         //when
@@ -90,9 +89,9 @@ class PersonServiceIntegrationTest(
 
         val oldSavedPerson = personRepository.findByLogin(requestDto.username)
 
-        assertNotNull(oldSavedPerson)
-        assertEquals(mvcResult.response.status, HttpStatus.CONFLICT.value())
-        assertEquals(oldSavedPerson.name, existingPerson.name)
+        assertThat(oldSavedPerson).isNotNull
+        assertThat(mvcResult.response.status).isEqualTo(HttpStatus.CONFLICT.value())
+        assertThat(oldSavedPerson?.name).isEqualTo(existingPerson.name)
     }
 
     companion object {
