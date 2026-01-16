@@ -30,6 +30,7 @@ class AuthControllers(
         return ResponseEntity.ok().body(UsernameDto(dto.username))
     }
 
+    //todo убрать
     @GetMapping("/test")
     fun getTestData(): ResponseEntity<HttpStatus> {
         return ResponseEntity<HttpStatus>(HttpStatus.OK)
