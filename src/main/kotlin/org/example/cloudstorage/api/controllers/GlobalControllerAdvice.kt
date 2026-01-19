@@ -1,0 +1,35 @@
+package org.example.cloudstorage.api.controllers
+
+import org.example.cloudstorage.usecases.exceptions.AuthFailException
+import org.example.cloudstorage.usecases.exceptions.UserAlreadyExistsException
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.ControllerAdvice
+import org.springframework.web.bind.annotation.ExceptionHandler
+
+@ControllerAdvice
+class GlobalControllerAdvice {
+
+    @ExceptionHandler(AuthFailException::class)
+    fun handleAuthFailException(exception: AuthFailException): ResponseEntity<ErrorAnswer> {
+        LOG.warn("AUTH_FAIL: login={}", exception.login)
+        val errorAnswer = ErrorAnswer("Authentication failed")
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorAnswer)
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException::class)
+    fun handeUserAlreadyExistsException(exception: UserAlreadyExistsException): ResponseEntity<ErrorAnswer> {
+        val message = "Login=${exception.login} is already exists"
+        LOG.warn("Registration failed: $message")
+        val errorAnswer = ErrorAnswer(message)
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorAnswer)
+    }
+
+    data class ErrorAnswer(val message: String) {}
+
+    companion object {
+        val LOG: Logger = LoggerFactory.getLogger(GlobalControllerAdvice::class.toString())
+    }
+}

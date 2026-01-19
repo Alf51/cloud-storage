@@ -1,0 +1,26 @@
+stages:
+  - build
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+#    - if: '$CI_COMMIT_BRANCH == "main"' #  экономим минуты GitLab'а
+    - when: never
+
+variables:
+  MAJOR_VERSION: "1"
+  MINOR_VERSION: "0"
+  PATCH_VERSION: "0"
+  VERSION: "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}" #todo мб как-то автоматизировать ? Пока так, для теста
+
+gradle-build:
+  stage: build
+  image: gradle:9.2.1-jdk21-alpine
+  script:
+    - echo "Gradle build version=${VERSION}"
+    - gradle clean build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
