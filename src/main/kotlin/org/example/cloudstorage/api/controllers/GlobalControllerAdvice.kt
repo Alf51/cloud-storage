@@ -2,15 +2,19 @@ package org.example.cloudstorage.api.controllers
 
 import org.example.cloudstorage.usecases.exceptions.AuthFailException
 import org.example.cloudstorage.usecases.exceptions.UserAlreadyExistsException
+import org.example.cloudstorage.usecases.utils.validationts.ErrorValidatorMessage
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
 
 @ControllerAdvice
-class GlobalControllerAdvice {
+class GlobalControllerAdvice(
+    val errorValidatorMessage: ErrorValidatorMessage
+) {
 
     @ExceptionHandler(AuthFailException::class)
     fun handleAuthFailException(exception: AuthFailException): ResponseEntity<ErrorAnswer> {
@@ -27,9 +31,16 @@ class GlobalControllerAdvice {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorAnswer)
     }
 
-    data class ErrorAnswer(val message: String) {}
+        @ExceptionHandler(MethodArgumentNotValidException::class)
+        fun handleMethodArgumentNotValidException(exception: MethodArgumentNotValidException): ResponseEntity<ErrorAnswer> {
+            val message = errorValidatorMessage.getErrorMessage(exception.bindingResult)
+            LOG.warn("ARGUMENT_NOT_VALID: {}", message)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorAnswer(message))
+        }
 
-    companion object {
-        val LOG: Logger = LoggerFactory.getLogger(GlobalControllerAdvice::class.toString())
-    }
+        data class ErrorAnswer(val message: String, val timestamp: Long? = System.currentTimeMillis()) {}
+
+        companion object {
+            val LOG: Logger = LoggerFactory.getLogger(GlobalControllerAdvice::class.toString())
+        }
 }
