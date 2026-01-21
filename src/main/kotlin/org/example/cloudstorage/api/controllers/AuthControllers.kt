@@ -8,6 +8,7 @@ import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
 import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
 import org.example.cloudstorage.api.dto.UsernameDto
 import org.example.cloudstorage.api.dto.mapper.PersonMapper
+import org.example.cloudstorage.storage.api.FileStorage
 import org.example.cloudstorage.usecases.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*
 class AuthControllers(
     private val personService: PersonService,
     private val personMapper: PersonMapper,
+    private val fileStorage: FileStorage
 ) {
 
     @PostMapping("/sign-in")
@@ -33,6 +35,7 @@ class AuthControllers(
     //todo убрать
     @GetMapping("/test")
     fun getTestData(): ResponseEntity<HttpStatus> {
+        fileStorage.createFile()
         return ResponseEntity<HttpStatus>(HttpStatus.OK)
     }
 
