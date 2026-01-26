@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.testcontainers.containers.GenericContainer
+import org.testcontainers.containers.MinIOContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
@@ -38,9 +39,6 @@ class PersonServiceIntegrationTest(
     val objectMapper: ObjectMapper,
     val passwordEncoder: PasswordEncoder,
 ) {
-
-//    @MockitoBean
-//    lateinit var fileStorage: FileStorage
 
     @BeforeEach
     fun cleanup() {
@@ -109,18 +107,17 @@ class PersonServiceIntegrationTest(
         var postgres = PostgreSQLContainer("postgres:18.1-alpine3.23")
 
         @Container
-        val minio = GenericContainer("minio/minio:latest")
-            .withEnv("MINIO_ROOT_USER", "azure_user")
-            .withEnv("MINIO_ROOT_PASSWORD", "azure_password")
-            .withCommand("server /data")
-            .withExposedPorts(9000)
+        val minio: MinIOContainer = MinIOContainer("minio/minio:RELEASE.2023-09-04T19-57-37Z")
+            .withUserName("testuser")
+            .withPassword("testpassword");
 
         @JvmStatic
         @DynamicPropertySource
+        //todo
         fun configureProperties(registry: DynamicPropertyRegistry) {
             registry.add("minio.endpoint") { "http://${minio.host}:${minio.getMappedPort(9000)}" }
-            registry.add("minio.access-key") { "azure_user" }
-            registry.add("minio.secret-key") { "azure_password" }
+            registry.add("minio.access-key") { "testuser" }
+            registry.add("minio.secret-key") { "testpassword" }
             registry.add("minio.bucket-name") { "test-bucket" }
         }
     }

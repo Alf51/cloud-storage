@@ -46,14 +46,18 @@ dependencies {
 
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 
-    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    //testcontainers
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:postgresql")
+//    testImplementation("org.testcontainers:minio")
+    testImplementation("org.testcontainers:testcontainers-minio:2.0.2")
+
     testImplementation("org.testcontainers:junit-jupiter")
+
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testImplementation("org.springframework.security:spring-security-test")
-    testImplementation("org.testcontainers:minio:1.20.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
