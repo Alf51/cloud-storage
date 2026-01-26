@@ -6,6 +6,7 @@ import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
 import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
 import org.example.cloudstorage.persistence.entity.Person
 import org.example.cloudstorage.persistence.entity.repository.PersonRepository
+import org.example.cloudstorage.storage.api.FileStorage
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
@@ -14,10 +15,14 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestConstructor
+import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
@@ -34,10 +39,14 @@ class PersonServiceIntegrationTest(
     val passwordEncoder: PasswordEncoder,
 ) {
 
+//    @MockitoBean
+//    lateinit var fileStorage: FileStorage
+
     @BeforeEach
     fun cleanup() {
         personRepository.deleteAll()
     }
+
 
     @Test
     fun `should save user when data is valid `() {
@@ -98,5 +107,21 @@ class PersonServiceIntegrationTest(
         @Container
         @ServiceConnection
         var postgres = PostgreSQLContainer("postgres:18.1-alpine3.23")
+
+        @Container
+        val minio = GenericContainer("minio/minio:latest")
+            .withEnv("MINIO_ROOT_USER", "azure_user")
+            .withEnv("MINIO_ROOT_PASSWORD", "azure_password")
+            .withCommand("server /data")
+            .withExposedPorts(9000)
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun configureProperties(registry: DynamicPropertyRegistry) {
+            registry.add("minio.endpoint") { "http://${minio.host}:${minio.getMappedPort(9000)}" }
+            registry.add("minio.access-key") { "azure_user" }
+            registry.add("minio.secret-key") { "azure_password" }
+            registry.add("minio.bucket-name") { "test-bucket" }
+        }
     }
 }
