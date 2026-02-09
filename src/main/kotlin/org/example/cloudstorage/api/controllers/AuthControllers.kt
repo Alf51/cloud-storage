@@ -35,7 +35,6 @@ class AuthControllers(
     //todo убрать
     @GetMapping("/test")
     fun getTestData(): ResponseEntity<HttpStatus> {
-        fileStorage.createFile()
         return ResponseEntity<HttpStatus>(HttpStatus.OK)
     }
 

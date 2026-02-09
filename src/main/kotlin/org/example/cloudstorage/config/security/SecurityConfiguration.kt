@@ -54,7 +54,7 @@ class SecurityConfiguration(
 //    Spring будет использовать этот бин для настройки CORS
     fun corsCustomConfigurationSource(): UrlBasedCorsConfigurationSource {
         val corsConfig = CorsConfiguration() //        Создаём объект, в котором будут храниться все правила CORS
-        corsConfig.allowedOrigins = mutableListOf("http://localhost:5173")
+        corsConfig.allowedOrigins = mutableListOf("http://localhost:5173") //todo убрать хардкод
         corsConfig.allowedMethods = mutableListOf("GET", "POST")
         corsConfig.allowCredentials = true
         val source = UrlBasedCorsConfigurationSource() // Создаём объект, который будет сопоставлять URL-пути и CORS-настройк
