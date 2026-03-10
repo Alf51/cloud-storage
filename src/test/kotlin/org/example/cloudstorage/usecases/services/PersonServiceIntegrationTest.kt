@@ -14,10 +14,13 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestConstructor
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+import org.testcontainers.containers.MinIOContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
@@ -38,6 +41,7 @@ class PersonServiceIntegrationTest(
     fun cleanup() {
         personRepository.deleteAll()
     }
+
 
     @Test
     fun `should save user when data is valid `() {
@@ -98,5 +102,20 @@ class PersonServiceIntegrationTest(
         @Container
         @ServiceConnection
         var postgres = PostgreSQLContainer("postgres:18.1-alpine3.23")
+
+        @Container
+        val minio: MinIOContainer = MinIOContainer("minio/minio:RELEASE.2023-09-04T19-57-37Z")
+            .withUserName("testuser")
+            .withPassword("testpassword");
+
+        @JvmStatic
+        @DynamicPropertySource
+        //todo
+        fun configureProperties(registry: DynamicPropertyRegistry) {
+            registry.add("minio.endpoint") { "http://${minio.host}:${minio.getMappedPort(9000)}" }
+            registry.add("minio.access-key") { "testuser" }
+            registry.add("minio.secret-key") { "testpassword" }
+            registry.add("minio.bucket-name") { "test-bucket" }
+        }
     }
 }

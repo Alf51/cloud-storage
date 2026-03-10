@@ -52,6 +52,11 @@ class PersonService(
         return SecurityContextHolder.getContext().authentication.name
     }
 
+    //todo тупо, либо сделать общий с логином и id, либо доставть из сессии
+    fun getUserId(): Long {
+        return personRepository.findByLogin(getLogin())?.id!!
+    }
+
     @Transactional(readOnly = true)
     fun makeLogin(dto: AuthClientDto, request: HttpServletRequest, response: HttpServletResponse): Boolean {
         //todo рефакторинг в котлин стиле

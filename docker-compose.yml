@@ -4,16 +4,33 @@ services:
     container_name: cloud-storage-db
     restart: always
     environment:
-#      все переменные стандартные и можно посмотреть тут https://hub.docker.com/_/postgres
+      #      все переменные стандартные и можно посмотреть тут https://hub.docker.com/_/postgres
       POSTGRES_USER: '${DATABASE_USER}'
       POSTGRES_PASSWORD: '${DATABASE_PASSWORD}'
       POSTGRES_DB: '${DATABASE_NAME}'
     ports:
       - '${DATABASE_PORT}:5432'
     volumes:
+#   todo   А разве не cloud-storage-volume ?
       - cloud-storage-db:/var/lib/postgresql # Какое хранилище использовать(cloud-storage-db), где мы сохраним данные БД, в случае удаления контейнера
 
+  #todo volumes и environment пробей
+  s3:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z-cpuv1
+    container_name: minio-server
+    restart: always
+    environment:
+#      todo вынести в переменую + проще сделай
+      MINIO_ROOT_USER: 'AKIAIOSFODNN7EXAMPLE'
+      MINIO_ROOT_PASSWORD: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+    ports:
+      - '9000:9000' # S3 API
+      - '9001:9001' # UI
+    volumes:
+      - s3-storage-volume:/data
+    command: server /data --console-address ":9001"
 
 volumes:
   cloud-storage-db: # команда создать виртуальное хранилище, где мы сохраним данные БД, в случае удаления контейнера с БД
-    name: 'cloud-storage-volume' # для удобства отображения имени, чтобы докер не присвоил рандомное имя
+    name: 'cloud-storage-volume' # для удобства отображения имени, чтобы докер не присвоил рандомное имя ? А чтн
+  s3-storage-volume:
