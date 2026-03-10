@@ -1,5 +1,7 @@
 package org.example.cloudstorage.api.controllers
 
+import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
+import org.example.cloudstorage.storage.exceptions.ParentNotExistedException
 import org.example.cloudstorage.usecases.exceptions.AuthFailException
 import org.example.cloudstorage.usecases.exceptions.UserAlreadyExistsException
 import org.example.cloudstorage.usecases.utils.validationts.ErrorValidatorMessage
@@ -31,16 +33,31 @@ class GlobalControllerAdvice(
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorAnswer)
     }
 
-        @ExceptionHandler(MethodArgumentNotValidException::class)
-        fun handleMethodArgumentNotValidException(exception: MethodArgumentNotValidException): ResponseEntity<ErrorAnswer> {
-            val message = errorValidatorMessage.getErrorMessage(exception.bindingResult)
-            LOG.warn("ARGUMENT_NOT_VALID: {}", message)
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorAnswer(message))
-        }
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleMethodArgumentNotValidException(exception: MethodArgumentNotValidException): ResponseEntity<ErrorAnswer> {
+        val message = errorValidatorMessage.getErrorMessage(exception.bindingResult)
+        LOG.warn("ARGUMENT_NOT_VALID: {}", message)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorAnswer(message))
+    }
 
-        data class ErrorAnswer(val message: String, val timestamp: Long? = System.currentTimeMillis()) {}
+    @ExceptionHandler(ParentNotExistedException::class)
+    fun handleParentNotExistedException(exception: ParentNotExistedException): ResponseEntity<ErrorAnswer> {
+        val message = exception.message ?: "parent directory not found"
+        LOG.warn("PARENT_NOT_FOUND: '{}'", message)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorAnswer(message))
+    }
 
-        companion object {
-            val LOG: Logger = LoggerFactory.getLogger(GlobalControllerAdvice::class.toString())
-        }
+    @ExceptionHandler(DataNotUniqueException::class)
+    fun handleDataNotUniqueException(exception: DataNotUniqueException): ResponseEntity<ErrorAnswer> {
+        val message = exception.message ?: "Data is not unique"
+        LOG.warn("DATA_NOT_UNIQUE: '{}'", message)
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorAnswer(message))
+    }
+
+
+    data class ErrorAnswer(val message: String, val timestamp: Long? = System.currentTimeMillis()) {}
+
+    companion object {
+        val LOG: Logger = LoggerFactory.getLogger(GlobalControllerAdvice::class.toString())
+    }
 }
