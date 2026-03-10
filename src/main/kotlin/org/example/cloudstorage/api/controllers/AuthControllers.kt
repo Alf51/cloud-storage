@@ -8,7 +8,7 @@ import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
 import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
 import org.example.cloudstorage.api.dto.UsernameDto
 import org.example.cloudstorage.api.dto.mapper.PersonMapper
-import org.example.cloudstorage.storage.api.FileStorage
+import org.example.cloudstorage.secirity.AuthService
 import org.example.cloudstorage.usecases.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/api/auth/")
 class AuthControllers(
-    private val personService: PersonService,
+    private val authService: AuthService,
     private val personMapper: PersonMapper,
-    private val fileStorage: FileStorage
+    private val personService: PersonService,
 ) {
 
     @PostMapping("/sign-in")
@@ -28,7 +28,7 @@ class AuthControllers(
         request: HttpServletRequest,
         response: HttpServletResponse
     ): ResponseEntity<UsernameDto> {
-        personService.makeLogin(dto, request, response)
+        authService.authPerson(dto, request, response)
         return ResponseEntity.ok().body(UsernameDto(dto.username))
     }
 
@@ -48,7 +48,7 @@ class AuthControllers(
 
         //по тз: при регистрации юзеру сразу создаётся сессия и выставляется кука.
         val authClientDto = personMapper.toAuthClientDto(dto)
-        personService.makeLogin(authClientDto, request, response)
+        authService.authPerson(authClientDto, request, response)
 
         return ResponseEntity.ok().body(result)
     }
