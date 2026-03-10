@@ -2,11 +2,12 @@ plugins {
     val kotlinVersion = "2.2.20"
     val springBootVersion = "3.5.7"
     val kaptVersion = "2.2.21"
+    val dependencyManagementVersion = "1.1.6"
 
     kotlin("jvm") version kotlinVersion
     kotlin("plugin.spring") version kotlinVersion
     id("org.springframework.boot") version springBootVersion
-    id("io.spring.dependency-management") version "1.1.6"
+    id("io.spring.dependency-management") version dependencyManagementVersion
     kotlin("plugin.jpa") version kotlinVersion
     kotlin("kapt") version kaptVersion
 }
@@ -29,7 +30,6 @@ dependencies {
     val postgresqlVersion = "42.7.8"
     val minIoVersion = "8.6.0"
 
-    implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-security")

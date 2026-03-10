@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: add-role
-      author: GolndeAlf
+      author: GoldenAlf
       changes:
         - insert:
             tableName: users_role
