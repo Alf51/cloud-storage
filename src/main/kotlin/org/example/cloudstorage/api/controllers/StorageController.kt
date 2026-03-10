@@ -1,8 +1,11 @@
 package org.example.cloudstorage.api.controllers
 
-import org.example.cloudstorage.storage.api.FileStorage
+import jakarta.validation.constraints.NotBlank
+import org.example.cloudstorage.storage.api.FileStorageFacade
 import org.example.cloudstorage.storage.dto.DataSuccessUploadedDto
 import org.example.cloudstorage.storage.dto.DataUploadDto
+import org.example.cloudstorage.storage.dto.DirectoryResponseDto
+import org.example.cloudstorage.usecases.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
@@ -12,48 +15,39 @@ import org.springframework.web.multipart.MultipartFile
 
 @RestController
 class StorageController(
-    private val fileStorage: FileStorage
+    private val fileStorageFacade: FileStorageFacade,
+    private val personService: PersonService,
 ) {
 
     @PostMapping("/resource")
-    //todo заменить FileDataDto на новый например FileDataDtoRequest
-    fun upload(
+    fun uploadObjects(
         @RequestParam("path") path: String,
         @RequestParam("file") multipartFileList: List<MultipartFile>,
     ): ResponseEntity<List<DataSuccessUploadedDto>> {
 
-        //todo проверить. А может ли path быть пустой ? Тогда 401 или заливать в рутовую папку ?
-
-
+        val personId = personService.getCurrentUserId()
         val fileDtoList = multipartFileList.map {
-            DataUploadDto(path, it.inputStream, it.originalFilename!!, it.size)
+            DataUploadDto(personId, path, streamProvider = { it.inputStream }, it.originalFilename!!, it.size)
         }
 
-        val dataSuccessUploadedDtoList: MutableList<DataSuccessUploadedDto> = mutableListOf()
-//        if (fileDtoList.isNotEmpty()) {
-        val dataBatch = fileStorage.uploadFiles(fileDtoList)
-        dataSuccessUploadedDtoList.addAll(dataBatch.data)
-//        }
+        val dataSuccessUploadedDtoList: List<DataSuccessUploadedDto> = fileStorageFacade.uploadList(fileDtoList)
 
-        //StandardMultipartHttpServletRequest
-
-
-//        multipartBodyFileList.forEach {
-//            val curentFileName = it.originalFilename
-//            log.info(curentFileName)
-//        }
-
-        //Мне нужен лист с упешными и не успешными файлами, а потом отдать список... если все успешные, то отдаём успешные,
-        //если есть проблемы, то отдаём список проблемных файлов
-        //а что мы преедадим в сервис ?
-        //todo логировать ли ? Подумать
-        //todo плохо по флагу орентироватся, надо менять логику
-        val statusCode = if (dataBatch.isUniqueData) {
+        val statusCode = if (dataSuccessUploadedDtoList.size == fileDtoList.size) {
             HttpStatus.CREATED
         } else {
             HttpStatus.CONFLICT
         }
 
         return ResponseEntity.status(statusCode).body(dataSuccessUploadedDtoList)
+    }
+
+    @PostMapping("/directory")
+    fun createDirectory(
+        @RequestParam("path")
+        @NotBlank(message = "Path can not be empty")
+        path: String
+    ): ResponseEntity<DirectoryResponseDto> {
+        val result = fileStorageFacade.createDirectory(path)
+        return ResponseEntity.status(HttpStatus.CREATED).body(result)
     }
 }

@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-storage-objects
+      author: GoldenAlf
+      changes:
+        - createTable:
+            tableName: storage_objects
+            columns:
+              - column:
+                  name: uuid
+                  type: uuid
+                  autoIncrement: false
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+              - column:
+                  name: person_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: parent_uuid
+                  type: uuid
+                  constraints:
+                    nullable: true
+              - column:
+                  name: data_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: size
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_dir
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: true
+
+        - addForeignKeyConstraint:
+            baseTableName: storage_objects
+            baseColumnNames: person_id
+            referencedTableName: persons
+            referencedColumnNames: id
+            constraintName: fk_storage_objects_persons
+            onDelete: cascade
+
+        - addForeignKeyConstraint:
+            baseTableName: storage_objects
+            baseColumnNames: parent_uuid
+            referencedTableName: storage_objects
+            referencedColumnNames: uuid
+            constraintName: fk_storage_objects_storage_objects
+            onDelete: cascade
+
+        - addUniqueConstraint:
+            columnNames: person_id, parent_uuid, data_name
+            tableName: storage_objects
+
+
+

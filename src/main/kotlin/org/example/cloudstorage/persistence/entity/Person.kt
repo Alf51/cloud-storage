@@ -1,6 +1,7 @@
 package org.example.cloudstorage.persistence.entity
 
 import jakarta.persistence.*
+import org.example.cloudstorage.storage.entity.StorageObject
 
 @Entity
 @Table(name = "Persons")
@@ -24,19 +25,10 @@ class Person {
     @ElementCollection(targetClass = Role::class, fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
     @CollectionTable(name = "users_role", joinColumns = [JoinColumn(name = "id_client")])
-//   todo тоже зачем ?
-//    @Cascade(value = [CascadeType.PERSIST])
     var roles: Set<Role> = HashSet()
-//
-//    override fun getAuthorities(): MutableCollection<out GrantedAuthority> {
-//        return this.roles.stream().map { role -> SimpleGrantedAuthority("ROLE_" + role.name) }.toList()
-//    }
 
-//    override fun getPassword(): String? {
-//        return this.password
-//    }
-//
-//    override fun getUsername(): String? {
-//       return this.login
-//    }
+
+    @OneToMany(mappedBy = "person", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
+    // mappedBy говорит, что главная связь описана в поле "person" класса StorageObject
+    var storageObject: MutableSet<StorageObject> = HashSet()
 }

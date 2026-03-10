@@ -3,8 +3,9 @@ package org.example.cloudstorage.storage.dto
 import java.io.InputStream
 
 data class DataUploadDto(
+    val personId: Long,
     val path: String,
-    val inputStream: InputStream,
+    val streamProvider: () -> InputStream,
     val dataName: String,
     val size: Long
 )

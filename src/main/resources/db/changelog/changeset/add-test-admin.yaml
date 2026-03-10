@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: add-test-admin
-      author: GolndeAlf
+      author: GoldenAlf
       changes:
         - insert:
             tableName: persons

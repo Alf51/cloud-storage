@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changeset/03.07.25-update-admin.yaml
   - include:
       file: db/changelog/changeset/03.07.25-add-role-admin-for-dok.yaml
+  - include:
+      file: db/changelog/changeset/10.02.26-create-table-storage-objects.yaml

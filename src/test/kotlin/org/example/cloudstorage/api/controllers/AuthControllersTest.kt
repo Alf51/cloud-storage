@@ -22,7 +22,8 @@ import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import java.util.*
 import org.assertj.core.api.Assertions.assertThat
-import org.example.cloudstorage.storage.api.FileStorage
+import org.example.cloudstorage.secirity.AuthService
+import org.example.cloudstorage.storage.api.FileStorageFacade
 
 @WebMvcTest(AuthControllers::class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
@@ -30,7 +31,8 @@ import org.example.cloudstorage.storage.api.FileStorage
     ErrorValidatorMessage::class,
     SecurityConfiguration::class,
     AuditLogoutHandler::class,
-    MessageSourceConfig::class
+    MessageSourceConfig::class,
+    AuthService::class,
 )
 class AuthControllersTest(
     private val objectMapper: ObjectMapper,
@@ -45,7 +47,7 @@ class AuthControllersTest(
     lateinit var personMapper: PersonMapper
 
     @MockitoBean
-    lateinit var fileStorage: FileStorage
+    lateinit var fileStorageFacade: FileStorageFacade
 
 
     @Test
