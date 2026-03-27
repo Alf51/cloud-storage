@@ -1,6 +1,7 @@
 package org.example.cloudstorage.api.controllers
 
 import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
+import org.example.cloudstorage.storage.exceptions.DirectoryNotFoundException
 import org.example.cloudstorage.storage.exceptions.ParentNotExistedException
 import org.example.cloudstorage.usecases.exceptions.AuthFailException
 import org.example.cloudstorage.usecases.exceptions.UserAlreadyExistsException
@@ -52,6 +53,13 @@ class GlobalControllerAdvice(
         val message = exception.message ?: "Data is not unique"
         LOG.warn("DATA_NOT_UNIQUE: '{}'", message)
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorAnswer(message))
+    }
+
+    @ExceptionHandler(DirectoryNotFoundException::class)
+    fun handleDirectoryNotFoundException(exception: DirectoryNotFoundException): ResponseEntity<ErrorAnswer> {
+        val message = exception.message ?: "Directory not not exist"
+        LOG.warn("DIRECTORY_NOT_EXIST: '{}'", message)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorAnswer(message))
     }
 
 
