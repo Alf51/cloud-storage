@@ -3,10 +3,14 @@ package org.example.cloudstorage.storage.impl
 import org.example.cloudstorage.persistence.entity.repository.PersonRepository
 import org.example.cloudstorage.storage.api.FileMetaDataService
 import org.example.cloudstorage.storage.dto.*
+import org.example.cloudstorage.storage.dto.mapper.toSuccessDto
+import org.example.cloudstorage.storage.dto.mapper.toSuccessDtoList
 import org.example.cloudstorage.storage.entity.StorageObject
 import org.example.cloudstorage.storage.entity.repository.StorageRepository
 import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
+import org.example.cloudstorage.storage.exceptions.DirectoryNotFoundException
 import org.example.cloudstorage.storage.exceptions.ParentNotExistedException
+import org.example.cloudstorage.storage.exceptions.ResourceNotFoundException
 import org.example.cloudstorage.usecases.services.PersonService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -23,7 +27,7 @@ class FileMetaDataServiceImpl(
 
     @Transactional
     override fun uploadMetaData(dataUploadDto: DataUploadDto): MetaDataDto {
-        val fullPath = getFullPath(dataUploadDto)
+        val fullPath = getFullPath(dataUploadDto.path, dataUploadDto.dataName)
         val splitPath = splitPath(fullPath)
         val nestingLevelDto = storageRepository.findLastParent(splitPath, dataUploadDto.personId)
 
@@ -105,9 +109,9 @@ class FileMetaDataServiceImpl(
         log.debug("Metadata delete successful: {}", uuid)
     }
 
-    private fun getFullPath(dataUploadDto: DataUploadDto): String {
-        val safePath = normalizePath(dataUploadDto.path)
-        val safeName = normalizePath(dataUploadDto.dataName)
+    private fun getFullPath(path: String, dataName: String): String {
+        val safePath = normalizePath(path)
+        val safeName = normalizePath(dataName)
 
         if (safePath.isEmpty()) {
             return safeName
@@ -122,6 +126,49 @@ class FileMetaDataServiceImpl(
     private fun normalizePath(path: String): String {
         return path.replace('\\', '/')
             .replace(Regex("/+"), "/")
+    }
+
+    @Transactional
+    override fun getDirInfoContent(directoryMetaDataDto: DirectoryMetaDataDto): List<DataSuccessUploadedDto> {
+        val fullPath = getFullPath(directoryMetaDataDto.path, "")
+
+        if (fullPath.isEmpty() || fullPath == "/") {
+            val storageObjectList = storageRepository.findAllChildren(null, directoryMetaDataDto.personId)
+            return storageObjectList.toSuccessDtoList(fullPath)
+        }
+
+        val splitPath = splitPath(fullPath)
+
+        //todo это же два запроса в БД будет.. мб я всё могу за один запрос сделать ?
+        val nestingLevelDto = storageRepository.findLastParent(splitPath, directoryMetaDataDto.personId)
+
+        if (nestingLevelDto != null && nestingLevelDto.nestingLevel != splitPath.size) {
+            throw DirectoryNotFoundException("directory not found in path='${directoryMetaDataDto.path}'")
+        }
+
+        val storageObjectList = storageRepository.findAllChildren(nestingLevelDto!!.uuid, directoryMetaDataDto.personId)
+        val resultList = storageObjectList.toSuccessDtoList(fullPath)
+
+        return resultList
+    }
+
+    @Transactional
+    override fun getResourceInfo(directoryMetaDataDto: DirectoryMetaDataDto): DataSuccessUploadedDto {
+        val fullPath = directoryMetaDataDto.path
+        val splitPath = splitPath(fullPath)
+
+        //todo надо подумать и сделать одним запросом ?
+        val nestingLevelDto = storageRepository.findLastParent(splitPath, directoryMetaDataDto.personId)
+
+        if (nestingLevelDto == null || nestingLevelDto.nestingLevel != splitPath.size) {
+            throw ResourceNotFoundException("Resource not found in path='${directoryMetaDataDto.path}'")
+        }
+
+        val storageObject = storageRepository.findById(nestingLevelDto.uuid)
+            .orElseThrow { ResourceNotFoundException("Resource not found in path='${directoryMetaDataDto.path}'") }
+
+
+        return storageObject.toSuccessDto(fullPath)
     }
 
     private fun splitPath(fullDataName: String): List<String> {
