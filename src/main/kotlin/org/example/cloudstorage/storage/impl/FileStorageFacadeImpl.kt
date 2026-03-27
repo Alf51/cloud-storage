@@ -4,10 +4,7 @@ import io.minio.errors.MinioException
 import org.example.cloudstorage.storage.api.CloudStorageService
 import org.example.cloudstorage.storage.api.FileMetaDataService
 import org.example.cloudstorage.storage.api.FileStorageFacade
-import org.example.cloudstorage.storage.dto.DataSuccessUploadedDto
-import org.example.cloudstorage.storage.dto.DataUploadDto
-import org.example.cloudstorage.storage.dto.DirectoryResponseDto
-import org.example.cloudstorage.storage.dto.StorageDataType
+import org.example.cloudstorage.storage.dto.*
 import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -42,6 +39,13 @@ class FileStorageFacadeImpl(
         return successList
     }
 
+    override fun getDirInfoContent(directoryMetaDataDto: DirectoryMetaDataDto): List<DataSuccessUploadedDto> {
+        return fileMetaDataService.getDirInfoContent(directoryMetaDataDto)
+    }
+
+    override fun getResourceInfo(directoryMetaDataDto: DirectoryMetaDataDto): DataSuccessUploadedDto {
+        return fileMetaDataService.getResourceInfo(directoryMetaDataDto)
+    }
 
     //todo создать крон метод, который будет отлавливать мёртвые объекты в хранилище
     private fun upload(dataUploadDto: DataUploadDto): DataSuccessUploadedDto {
