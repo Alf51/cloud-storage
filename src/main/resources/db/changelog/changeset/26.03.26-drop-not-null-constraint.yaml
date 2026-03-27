@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: make-person-name-nullable
+      author: GoldenAlf
+      changes:
+        - dropNotNullConstraint:
+            tableName: persons
+            columnName: name
+            columnDataType: varchar(255)
