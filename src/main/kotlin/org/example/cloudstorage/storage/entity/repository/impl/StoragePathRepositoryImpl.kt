@@ -37,13 +37,14 @@ class StoragePathRepositoryImpl(
                    (
                        select first_parent.step_index, stor.parent_uuid,stor.uuid, stor.data_name from storage_objects_name as first_parent
                                 join storage_objects as stor on first_parent.step_name=stor.data_name
-                                where step_index=1 and parent_uuid is null and stor.person_id = :personId
+                                where step_index=1 and parent_uuid is null and stor.person_id = :personId and stor.delete_at is null
 
                         union all
 
                         select tp.step_index, stor_child.parent_uuid, stor_child.uuid, stor_child.data_name from found_deep_nesting_objected as parent_step
                                  join storage_objects_name as tp on tp.step_index = parent_step.step_index + 1
                                  join storage_objects as stor_child on stor_child.parent_uuid=parent_step.uuid and stor_child.data_name=tp.step_name
+                                 where stor_child.delete_at is null
 
                    )
                 select uuid, data_name, CAST(step_index as INTEGER) as nesting_level from found_deep_nesting_objected

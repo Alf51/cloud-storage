@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-timestamp-column
+      author: GoldenAlf
+      changes:
+        - addColumn:
+            tableName: storage_objects
+            columns:
+              - column:
+                  name: delete_at
+                  type: timestamptz
+                  constraints:
+                    nullable: true
