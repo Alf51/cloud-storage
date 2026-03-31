@@ -16,6 +16,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.*
 
 @Service
@@ -63,8 +64,7 @@ class FileMetaDataServiceImpl(
     }
 
     @Transactional
-    override fun createDirectory(path: String): DirectoryResponseDto {
-        val personId = personService.getCurrentUserId()
+    override fun createDirectory(path: String, personId: Long): DirectoryResponseDto {
         var normalizedPath = normalizePath(path)
 
         if (!normalizedPath.endsWith("/")) {
@@ -129,46 +129,58 @@ class FileMetaDataServiceImpl(
     }
 
     @Transactional
-    override fun getDirInfoContent(directoryMetaDataDto: DirectoryMetaDataDto): List<DataSuccessUploadedDto> {
-        val fullPath = getFullPath(directoryMetaDataDto.path, "")
+    override fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<DataSuccessUploadedDto> {
+        val fullPath = getFullPath(resourceMetaDataDto.path, "")
 
         if (fullPath.isEmpty() || fullPath == "/") {
-            val storageObjectList = storageRepository.findAllChildren(null, directoryMetaDataDto.personId)
+            val storageObjectList = storageRepository.findAllChildren(null, resourceMetaDataDto.personId)
             return storageObjectList.toSuccessDtoList(fullPath)
         }
 
         val splitPath = splitPath(fullPath)
 
         //todo это же два запроса в БД будет.. мб я всё могу за один запрос сделать ?
-        val nestingLevelDto = storageRepository.findLastParent(splitPath, directoryMetaDataDto.personId)
+        val nestingLevelDto = storageRepository.findLastParent(splitPath, resourceMetaDataDto.personId)
 
         if (nestingLevelDto != null && nestingLevelDto.nestingLevel != splitPath.size) {
-            throw DirectoryNotFoundException("directory not found in path='${directoryMetaDataDto.path}'")
+            throw DirectoryNotFoundException("directory not found in path='${resourceMetaDataDto.path}'")
         }
 
-        val storageObjectList = storageRepository.findAllChildren(nestingLevelDto!!.uuid, directoryMetaDataDto.personId)
+        val storageObjectList = storageRepository.findAllChildren(nestingLevelDto!!.uuid, resourceMetaDataDto.personId)
         val resultList = storageObjectList.toSuccessDtoList(fullPath)
 
         return resultList
     }
 
     @Transactional
-    override fun getResourceInfo(directoryMetaDataDto: DirectoryMetaDataDto): DataSuccessUploadedDto {
-        val fullPath = directoryMetaDataDto.path
-        val splitPath = splitPath(fullPath)
-
-        //todo надо подумать и сделать одним запросом ?
-        val nestingLevelDto = storageRepository.findLastParent(splitPath, directoryMetaDataDto.personId)
-
-        if (nestingLevelDto == null || nestingLevelDto.nestingLevel != splitPath.size) {
-            throw ResourceNotFoundException("Resource not found in path='${directoryMetaDataDto.path}'")
-        }
+    override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): DataSuccessUploadedDto {
+        val nestingLevelDto = getLastParent(resourceMetaDataDto);
 
         val storageObject = storageRepository.findById(nestingLevelDto.uuid)
-            .orElseThrow { ResourceNotFoundException("Resource not found in path='${directoryMetaDataDto.path}'") }
+            .orElseThrow { ResourceNotFoundException("Resource not found in path='${resourceMetaDataDto.path}'") }
 
+        return storageObject.toSuccessDto(resourceMetaDataDto.path)
+    }
 
-        return storageObject.toSuccessDto(fullPath)
+    @Transactional
+    override fun markedDeleteResource(resourceMetaDataDto: ResourceMetaDataDto) {
+        val nestingLevelDto = getLastParent(resourceMetaDataDto)
+        storageRepository.markAsDeleted(nestingLevelDto.uuid, Instant.now())
+
+        log.debug("Data is marked delete in path: {}", resourceMetaDataDto.path)
+    }
+
+    private fun getLastParent(resourceMetaDataDto: ResourceMetaDataDto): NestingLevelDto {
+        val fullPath = resourceMetaDataDto.path
+        val splitPath = splitPath(fullPath)
+
+        val nestingLevelDto = storageRepository.findLastParent(splitPath, resourceMetaDataDto.personId)
+
+        if (nestingLevelDto == null || nestingLevelDto.nestingLevel != splitPath.size) {
+            throw ResourceNotFoundException("Resource not found in path='${resourceMetaDataDto.path}'")
+        }
+
+        return nestingLevelDto
     }
 
     private fun splitPath(fullDataName: String): List<String> {

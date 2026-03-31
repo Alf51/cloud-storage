@@ -1,6 +1,7 @@
 package org.example.cloudstorage.storage.dto
 
-data class DirectoryMetaDataDto(
+data class MoveResourceDto(
     val personId: Long,
-    val path: String,
+    val from: String,
+    val to: String,
 )

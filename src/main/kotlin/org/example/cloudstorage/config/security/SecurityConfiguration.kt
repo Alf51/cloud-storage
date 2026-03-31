@@ -53,7 +53,7 @@ class SecurityConfiguration(
     fun corsCustomConfigurationSource(): UrlBasedCorsConfigurationSource {
         val corsConfig = CorsConfiguration() //        Создаём объект, в котором будут храниться все правила CORS
         corsConfig.allowedOrigins = mutableListOf("http://localhost:5173") //todo убрать хардкод
-        corsConfig.allowedMethods = mutableListOf("GET", "POST")
+        corsConfig.allowedMethods = mutableListOf("GET", "POST", "DELETE")
         corsConfig.allowCredentials = true
         val source = UrlBasedCorsConfigurationSource() // Создаём объект, который будет сопоставлять URL-пути и CORS-настройк
         source.registerCorsConfiguration("/**", corsConfig) // Говорим: "для всех путей (/)** на сервере применяй эти CORS-настройки
