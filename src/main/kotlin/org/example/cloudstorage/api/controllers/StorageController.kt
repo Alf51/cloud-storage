@@ -4,11 +4,12 @@ import jakarta.validation.constraints.NotBlank
 import org.example.cloudstorage.storage.api.FileStorageFacade
 import org.example.cloudstorage.storage.dto.DataSuccessUploadedDto
 import org.example.cloudstorage.storage.dto.DataUploadDto
-import org.example.cloudstorage.storage.dto.DirectoryMetaDataDto
+import org.example.cloudstorage.storage.dto.ResourceMetaDataDto
 import org.example.cloudstorage.storage.dto.DirectoryResponseDto
 import org.example.cloudstorage.usecases.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -49,7 +50,8 @@ class StorageController(
         @NotBlank(message = "Path can not be empty")
         path: String
     ): ResponseEntity<DirectoryResponseDto> {
-        val result = fileStorageFacade.createDirectory(path)
+        val personId = personService.getCurrentUserId()
+        val result = fileStorageFacade.createDirectory(path, personId)
         return ResponseEntity.status(HttpStatus.CREATED).body(result)
     }
 
@@ -59,13 +61,10 @@ class StorageController(
         @NotBlank(message = "Path can not be empty") //todo можно вынести в статику
         path: String
     ): ResponseEntity<List<DataSuccessUploadedDto>> {
-
-        val normalizedPath = path.ifEmpty { "/" }
-
         //todo добавить регуляркуу в параметры метода, чтобы путь начинался и кончался на /
         val personId = personService.getCurrentUserId()
-        val directoryMetaDataDto = DirectoryMetaDataDto(personId, normalizedPath)
-        val resultList = fileStorageFacade.getDirInfoContent(directoryMetaDataDto)
+        val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
+        val resultList = fileStorageFacade.getDirInfoContent(resourceMetaDataDto)
         return ResponseEntity.status(HttpStatus.OK).body(resultList)
     }
 
@@ -76,13 +75,23 @@ class StorageController(
         path: String
     ): ResponseEntity<DataSuccessUploadedDto> {
 
-        val normalizedPath = path.ifEmpty { "/" }
-
         //todo добавить регуляркуу в параметры метода, чтобы путь начинался и кончался на /
         val personId = personService.getCurrentUserId()
-        val directoryMetaDataDto = DirectoryMetaDataDto(personId, normalizedPath)
+        val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
 
-        val result = fileStorageFacade.getResourceInfo(directoryMetaDataDto)
+        val result = fileStorageFacade.getResourceInfo(resourceMetaDataDto)
         return ResponseEntity.status(HttpStatus.OK).body(result)
+    }
+
+    @DeleteMapping("/resource")
+    fun deleteResource(
+        @RequestParam("path")
+        @NotBlank(message = "Path can not be empty") //todo можно вынести в статику, но для удаления точно оставить
+        path: String
+    ): ResponseEntity<HttpStatus> {
+        val personId = personService.getCurrentUserId()
+        val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
+        fileStorageFacade.markAsDelete(resourceMetaDataDto)
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build()
     }
 }

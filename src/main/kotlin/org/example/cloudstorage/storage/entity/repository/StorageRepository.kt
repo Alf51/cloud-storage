@@ -12,7 +12,7 @@ interface StorageRepository: JpaRepository<StorageObject, UUID>, StoragePathRepo
 
     @Query("""
         SELECT * FROM storage_objects
-        where person_id=:personId and parent_uuid is not distinct from :parentId
+        where person_id=:personId and parent_uuid is not distinct from :parentId and delete_at is null 
     """, nativeQuery = true)
     fun findAllChildren(@Param("parentId") parentId: UUID?, @Param("personId") personId: Long): List<StorageObject>
 }

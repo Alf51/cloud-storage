@@ -5,8 +5,9 @@ import java.util.UUID
 
 interface FileMetaDataService {
     fun uploadMetaData(dataUploadDto: DataUploadDto): MetaDataDto
-    fun createDirectory(path: String): DirectoryResponseDto
-    fun getDirInfoContent(directoryMetaDataDto: DirectoryMetaDataDto): List<DataSuccessUploadedDto>
+    fun createDirectory(path: String, personId: Long): DirectoryResponseDto
+    fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<DataSuccessUploadedDto>
     fun delete(uuid: UUID)
-    fun getResourceInfo(directoryMetaDataDto: DirectoryMetaDataDto): DataSuccessUploadedDto
+    fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): DataSuccessUploadedDto
+    fun markedDeleteResource(resourceMetaDataDto: ResourceMetaDataDto)
 }

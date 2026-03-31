@@ -2,6 +2,7 @@ package org.example.cloudstorage.storage.entity
 
 import jakarta.persistence.*
 import org.example.cloudstorage.persistence.entity.Person
+import java.time.Instant
 import java.util.UUID
 
 @Entity
@@ -26,7 +27,10 @@ class StorageObject(
     var isDir: Boolean,
 
     @Column(name = "content_type")
-    var contentType: String? = null
+    var contentType: String? = null,
+
+    @Column(name = "delete_at")
+    var deleteAt: Instant? = null,
 ) {
 
     @Id

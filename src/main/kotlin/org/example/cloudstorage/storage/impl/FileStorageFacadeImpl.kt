@@ -39,12 +39,12 @@ class FileStorageFacadeImpl(
         return successList
     }
 
-    override fun getDirInfoContent(directoryMetaDataDto: DirectoryMetaDataDto): List<DataSuccessUploadedDto> {
-        return fileMetaDataService.getDirInfoContent(directoryMetaDataDto)
+    override fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<DataSuccessUploadedDto> {
+        return fileMetaDataService.getDirInfoContent(resourceMetaDataDto)
     }
 
-    override fun getResourceInfo(directoryMetaDataDto: DirectoryMetaDataDto): DataSuccessUploadedDto {
-        return fileMetaDataService.getResourceInfo(directoryMetaDataDto)
+    override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): DataSuccessUploadedDto {
+        return fileMetaDataService.getResourceInfo(resourceMetaDataDto)
     }
 
     //todo создать крон метод, который будет отлавливать мёртвые объекты в хранилище
@@ -69,8 +69,12 @@ class FileStorageFacadeImpl(
         return DataSuccessUploadedDto(dataUploadDto.path, dataUploadDto.dataName, dataUploadDto.size, metaDataDto.type)
     }
 
-    override fun createDirectory(path: String): DirectoryResponseDto {
-        return fileMetaDataService.createDirectory(path)
+    override fun createDirectory(path: String, personId: Long): DirectoryResponseDto {
+        return fileMetaDataService.createDirectory(path, personId)
+    }
+
+    override fun markAsDelete(resourceMetaDataDto: ResourceMetaDataDto) {
+        fileMetaDataService.markedDeleteResource(resourceMetaDataDto)
     }
 
     companion object {
