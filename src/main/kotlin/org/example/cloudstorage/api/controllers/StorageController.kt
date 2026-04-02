@@ -1,19 +1,13 @@
 package org.example.cloudstorage.api.controllers
 
+import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import org.example.cloudstorage.storage.api.FileStorageFacade
-import org.example.cloudstorage.storage.dto.DataSuccessUploadedDto
-import org.example.cloudstorage.storage.dto.DataUploadDto
-import org.example.cloudstorage.storage.dto.ResourceMetaDataDto
-import org.example.cloudstorage.storage.dto.DirectoryResponseDto
+import org.example.cloudstorage.storage.dto.*
 import org.example.cloudstorage.usecases.services.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 
 @RestController
@@ -26,22 +20,22 @@ class StorageController(
     fun uploadObjects(
         @RequestParam("path") path: String,
         @RequestParam("file") multipartFileList: List<MultipartFile>,
-    ): ResponseEntity<List<DataSuccessUploadedDto>> {
+    ): ResponseEntity<List<ResourceSuccessUploadedDto>> {
 
         val personId = personService.getCurrentUserId()
         val fileDtoList = multipartFileList.map {
             DataUploadDto(personId, path, streamProvider = { it.inputStream }, it.originalFilename!!, it.size)
         }
 
-        val dataSuccessUploadedDtoList: List<DataSuccessUploadedDto> = fileStorageFacade.uploadList(fileDtoList)
+        val resourceSuccessUploadedDtoList: List<ResourceSuccessUploadedDto> = fileStorageFacade.uploadList(fileDtoList)
 
-        val statusCode = if (dataSuccessUploadedDtoList.size == fileDtoList.size) {
+        val statusCode = if (resourceSuccessUploadedDtoList.size == fileDtoList.size) {
             HttpStatus.CREATED
         } else {
             HttpStatus.CONFLICT
         }
 
-        return ResponseEntity.status(statusCode).body(dataSuccessUploadedDtoList)
+        return ResponseEntity.status(statusCode).body(resourceSuccessUploadedDtoList)
     }
 
     @PostMapping("/directory")
@@ -60,7 +54,7 @@ class StorageController(
         @RequestParam("path")
         @NotBlank(message = "Path can not be empty") //todo можно вынести в статику
         path: String
-    ): ResponseEntity<List<DataSuccessUploadedDto>> {
+    ): ResponseEntity<List<ResourceSuccessUploadedDto>> {
         //todo добавить регуляркуу в параметры метода, чтобы путь начинался и кончался на /
         val personId = personService.getCurrentUserId()
         val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
@@ -73,13 +67,22 @@ class StorageController(
         @RequestParam("path")
         @NotBlank(message = "Path can not be empty") //todo можно вынести в статику
         path: String
-    ): ResponseEntity<DataSuccessUploadedDto> {
+    ): ResponseEntity<ResourceSuccessUploadedDto> {
 
         //todo добавить регуляркуу в параметры метода, чтобы путь начинался и кончался на /
         val personId = personService.getCurrentUserId()
         val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
 
         val result = fileStorageFacade.getResourceInfo(resourceMetaDataDto)
+        return ResponseEntity.status(HttpStatus.OK).body(result)
+    }
+
+    @PatchMapping("/resource/move")
+    fun moveResource(@RequestBody @Valid responseDto: ResponseMoveResourceDto): ResponseEntity<ResourceSuccessUploadedDto> {
+        val personId = personService.getCurrentUserId()
+        val moveResourceDto = MoveResourceDto(personId, responseDto.from, responseDto.to)
+        val result = fileStorageFacade.moveResource(moveResourceDto)
+
         return ResponseEntity.status(HttpStatus.OK).body(result)
     }
 

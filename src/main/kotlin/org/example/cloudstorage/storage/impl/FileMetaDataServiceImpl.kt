@@ -11,7 +11,6 @@ import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
 import org.example.cloudstorage.storage.exceptions.DirectoryNotFoundException
 import org.example.cloudstorage.storage.exceptions.ParentNotExistedException
 import org.example.cloudstorage.storage.exceptions.ResourceNotFoundException
-import org.example.cloudstorage.usecases.services.PersonService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -21,7 +20,6 @@ import java.util.*
 
 @Service
 class FileMetaDataServiceImpl(
-    private val personService: PersonService,
     private val storageRepository: StorageRepository,
     private val personRepository: PersonRepository,
 ) : FileMetaDataService {
@@ -38,29 +36,11 @@ class FileMetaDataServiceImpl(
             throw DataNotUniqueException("object: ${dataUploadDto.dataName} is already existed")
         }
 
-        var lastUploadedObject = nestingLevelDto?.uuid?.let { storageRepository.getReferenceById(it) }
-        val personRef = personRepository.getReferenceById(dataUploadDto.personId)
-
-        for (i in nestingLevel until splitPath.size) {
-            val currentDataName = splitPath[i]
-            val parent = lastUploadedObject
-            val isDir = currentDataName.endsWith("/")
-
-            val size = if (!isDir) dataUploadDto.size else 0
-
-            //todo contentType доставать из DTO
-            val storageObject = StorageObject(personRef, parent, currentDataName, size, isDir, null)
-            val currentObject = storageRepository.save(storageObject)
-            lastUploadedObject = storageRepository.getReferenceById(currentObject.uuid)
-
-            if (i == splitPath.lastIndex) {
-                log.trace("$currentDataName meta data uploaded as path '${dataUploadDto.path}'")
-            }
-        }
-
+        val shortDataUploadDto = ShortDataUploadDto(dataUploadDto.personId, dataUploadDto.size, splitPath)
+        val lastUploadedObject = saveUploadedObject(shortDataUploadDto, nestingLevelDto)
         val type = if (dataUploadDto.dataName.endsWith('/')) StorageDataType.DIRECTORY else StorageDataType.FILE
 
-        return MetaDataDto(lastUploadedObject!!.uuid, type)
+        return MetaDataDto(lastUploadedObject.uuid, type)
     }
 
     @Transactional
@@ -109,27 +89,8 @@ class FileMetaDataServiceImpl(
         log.debug("Metadata delete successful: {}", uuid)
     }
 
-    private fun getFullPath(path: String, dataName: String): String {
-        val safePath = normalizePath(path)
-        val safeName = normalizePath(dataName)
-
-        if (safePath.isEmpty()) {
-            return safeName
-        }
-
-        val cleanPath = safePath.removePrefix("/").removeSuffix("/")
-        val cleanName = safeName.removePrefix("/")
-
-        return "$cleanPath/$cleanName"
-    }
-
-    private fun normalizePath(path: String): String {
-        return path.replace('\\', '/')
-            .replace(Regex("/+"), "/")
-    }
-
     @Transactional
-    override fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<DataSuccessUploadedDto> {
+    override fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<ResourceSuccessUploadedDto> {
         val fullPath = getFullPath(resourceMetaDataDto.path, "")
 
         if (fullPath.isEmpty() || fullPath == "/") {
@@ -153,7 +114,7 @@ class FileMetaDataServiceImpl(
     }
 
     @Transactional
-    override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): DataSuccessUploadedDto {
+    override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): ResourceSuccessUploadedDto {
         val nestingLevelDto = getLastParent(resourceMetaDataDto);
 
         val storageObject = storageRepository.findById(nestingLevelDto.uuid)
@@ -170,9 +131,84 @@ class FileMetaDataServiceImpl(
         log.debug("Data is marked delete in path: {}", resourceMetaDataDto.path)
     }
 
+    @Transactional
+    override fun moveResource(moveResourceDto: MoveResourceDto): ResourceSuccessUploadedDto {
+        val fullPathFrom = getFullPath(moveResourceDto.from, "")
+        val metaDataFrom = ResourceMetaDataDto(moveResourceDto.personId, fullPathFrom)
+        val resourceUuid = getLastParent(metaDataFrom).uuid
+
+        val fullPathTo = getFullPath(moveResourceDto.to, "")
+        val normalizePathTo = if (isDir(fullPathFrom) && !isDir(fullPathTo)) {
+            fullPathTo.plus("/")
+        } else if (!isDir(fullPathTo)) {
+            fullPathTo.removeSuffix("/")
+        } else {
+            fullPathTo
+        }
+
+        val splitPathTo = splitPath(normalizePathTo)
+
+        val nestingLevelTo = storageRepository.findLastParent(splitPathTo, moveResourceDto.personId)
+
+        if (nestingLevelTo != null && nestingLevelTo.nestingLevel == splitPathTo.size) {
+            throw DataNotUniqueException("Resource whit same name is already existed in path: '${moveResourceDto.to}'")
+        }
+
+        val newName = splitPathTo.last()
+        val newSplitPath = splitPathTo.dropLast(1)
+        val newParentDirUuid = if (splitPathTo.size > 1) {
+            val shortDto = ShortDataUploadDto(moveResourceDto.personId, 0, newSplitPath)
+            saveUploadedObject(shortDto, nestingLevelTo).uuid
+        } else {
+            null
+        }
+
+        val updatedStorageObject = updateStorageObject(resourceUuid, newParentDirUuid, newName)
+        return updatedStorageObject.toSuccessDto(newSplitPath.joinToString(""))
+    }
+
+    private fun updateStorageObject(uuid: UUID, parentUuid: UUID?, newName: String): StorageObject {
+        val originalResource = storageRepository.findById(uuid)
+            .orElseThrow { ResourceNotFoundException("Resource not found by uuid: '$uuid'") }
+        val parent = parentUuid?.let { storageRepository.getReferenceById(it) }
+        originalResource.parent = parent
+        originalResource.dataName = newName
+        return storageRepository.save(originalResource)
+    }
+
+    private fun saveUploadedObject(
+        shortDataUploadDto: ShortDataUploadDto,
+        nestingLevelDto: NestingLevelDto?,
+    ): StorageObject {
+        var lastUploadedObject = nestingLevelDto?.uuid?.let { storageRepository.getReferenceById(it) }
+        val personRef = personRepository.getReferenceById(shortDataUploadDto.personId)
+        val splitPath = shortDataUploadDto.splitPath
+        val nestingLevel = nestingLevelDto?.nestingLevel ?: 0
+
+        val newObjects = mutableListOf<StorageObject>()
+        for (i in nestingLevel until splitPath.size) {
+            val currentDataName = splitPath[i]
+            val parent = lastUploadedObject
+            val isDir = currentDataName.endsWith("/")
+
+            val size = if (!isDir) shortDataUploadDto.size else 0
+
+            //todo contentType доставать из DTO
+            val currentObject = StorageObject(personRef, parent, currentDataName, size, isDir, null)
+            newObjects.add(currentObject)
+            lastUploadedObject = currentObject
+
+            if (i == splitPath.lastIndex) {
+                storageRepository.saveAll(newObjects)
+                log.trace("$currentDataName meta data uploaded as path '${splitPath.joinToString { "" }}'")
+            }
+        }
+
+        return lastUploadedObject!!
+    }
+
     private fun getLastParent(resourceMetaDataDto: ResourceMetaDataDto): NestingLevelDto {
-        val fullPath = resourceMetaDataDto.path
-        val splitPath = splitPath(fullPath)
+        val splitPath = splitPath(resourceMetaDataDto.path)
 
         val nestingLevelDto = storageRepository.findLastParent(splitPath, resourceMetaDataDto.personId)
 
@@ -191,6 +227,32 @@ class FileMetaDataServiceImpl(
             if (index != parts.lastIndex || isDir) "$name/" else name
         }
     }
+
+    private fun getFullPath(path: String, dataName: String): String {
+        val safePath = normalizePath(path)
+        val safeName = normalizePath(dataName)
+
+        if (safePath.isEmpty()) {
+            return safeName
+        }
+
+        if (safeName.isEmpty()) {
+            return safePath.removePrefix("/")
+        }
+
+        val cleanPath = safePath.removePrefix("/").removeSuffix("/")
+        val cleanName = safeName.removePrefix("/")
+
+        return "$cleanPath/$cleanName"
+    }
+
+    private fun normalizePath(path: String): String {
+        return path.replace('\\', '/')
+            .replace(Regex("/+"), "/")
+    }
+
+    private fun isDir(path: String): Boolean = path.endsWith("/")
+
 
     companion object {
         val log: Logger = LoggerFactory.getLogger(FileMetaDataServiceImpl::class.java)

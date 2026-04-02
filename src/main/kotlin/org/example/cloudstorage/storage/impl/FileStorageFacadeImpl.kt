@@ -16,8 +16,8 @@ class FileStorageFacadeImpl(
     private val cloudStorageService: CloudStorageService,
 ) : FileStorageFacade {
 
-    override fun uploadList(dataList: List<DataUploadDto>): List<DataSuccessUploadedDto> {
-        val successList = mutableListOf<DataSuccessUploadedDto>()
+    override fun uploadList(dataList: List<DataUploadDto>): List<ResourceSuccessUploadedDto> {
+        val successList = mutableListOf<ResourceSuccessUploadedDto>()
 
         dataList.forEach {
             runCatching {
@@ -39,16 +39,16 @@ class FileStorageFacadeImpl(
         return successList
     }
 
-    override fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<DataSuccessUploadedDto> {
+    override fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<ResourceSuccessUploadedDto> {
         return fileMetaDataService.getDirInfoContent(resourceMetaDataDto)
     }
 
-    override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): DataSuccessUploadedDto {
+    override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): ResourceSuccessUploadedDto {
         return fileMetaDataService.getResourceInfo(resourceMetaDataDto)
     }
 
     //todo создать крон метод, который будет отлавливать мёртвые объекты в хранилище
-    private fun upload(dataUploadDto: DataUploadDto): DataSuccessUploadedDto {
+    private fun upload(dataUploadDto: DataUploadDto): ResourceSuccessUploadedDto {
         val metaDataDto = fileMetaDataService.uploadMetaData(dataUploadDto)
 
         if (metaDataDto.type == StorageDataType.FILE) {
@@ -66,7 +66,7 @@ class FileStorageFacadeImpl(
 
         log.debug("${dataUploadDto.dataName} is success uploaded as path '${dataUploadDto.path}'")
 
-        return DataSuccessUploadedDto(dataUploadDto.path, dataUploadDto.dataName, dataUploadDto.size, metaDataDto.type)
+        return ResourceSuccessUploadedDto(dataUploadDto.path, dataUploadDto.dataName, dataUploadDto.size, metaDataDto.type)
     }
 
     override fun createDirectory(path: String, personId: Long): DirectoryResponseDto {
@@ -75,6 +75,10 @@ class FileStorageFacadeImpl(
 
     override fun markAsDelete(resourceMetaDataDto: ResourceMetaDataDto) {
         fileMetaDataService.markedDeleteResource(resourceMetaDataDto)
+    }
+
+    override fun moveResource(moveResourceDto: MoveResourceDto): ResourceSuccessUploadedDto {
+        return fileMetaDataService.moveResource(moveResourceDto)
     }
 
     companion object {
