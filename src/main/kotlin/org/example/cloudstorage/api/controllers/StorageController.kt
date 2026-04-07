@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import java.util.*
 
 @RestController
 class StorageController(
@@ -24,7 +25,7 @@ class StorageController(
 
         val personId = personService.getCurrentUserId()
         val fileDtoList = multipartFileList.map {
-            DataUploadDto(personId, path, streamProvider = { it.inputStream }, it.originalFilename!!, it.size)
+            ResourceUploadDto(personId, path, streamProvider = { it.inputStream }, it.originalFilename!!, it.size)
         }
 
         val resourceSuccessUploadedDtoList: List<ResourceSuccessUploadedDto> = fileStorageFacade.uploadList(fileDtoList)
@@ -86,8 +87,34 @@ class StorageController(
         return ResponseEntity.status(HttpStatus.OK).body(result)
     }
 
+    @GetMapping("/resource/trash")
+    fun getTrash(): ResponseEntity<List<TrashResourcesDto>> {
+        val personId = personService.getCurrentUserId()
+        val result = fileStorageFacade.getTrash(personId)
+
+        return ResponseEntity.status(HttpStatus.OK).body(result)
+    }
+
+    @PatchMapping("/resource/restore")
+    fun restoreResource(@RequestBody @Valid responseDto: ResponseTrashResourceDto): ResponseEntity<HttpStatus> {
+        val personId = personService.getCurrentUserId()
+        val moveResourceDto = ShortTrashResourcesDto(personId, UUID.fromString(responseDto.uuid))
+        fileStorageFacade.restoreResource(moveResourceDto)
+
+        return ResponseEntity.noContent().build()
+    }
+
+    @DeleteMapping("/resource/delete")
+    fun deleteResource(@RequestBody @Valid responseDto: ResponseTrashResourceDto): ResponseEntity<HttpStatus> {
+        val personId = personService.getCurrentUserId()
+        val dto = ShortTrashResourcesDto(personId, UUID.fromString(responseDto.uuid))
+        fileStorageFacade.deleteResource(dto)
+
+        return ResponseEntity.noContent().build()
+    }
+
     @DeleteMapping("/resource")
-    fun deleteResource(
+    fun markAsDelete(
         @RequestParam("path")
         @NotBlank(message = "Path can not be empty") //todo можно вынести в статику, но для удаления точно оставить
         path: String

@@ -1,6 +1,8 @@
 package org.example.cloudstorage.storage.entity.repository.impl
 
-import org.example.cloudstorage.storage.dto.NestingLevelDto
+import org.example.cloudstorage.storage.dto.TrashResourcesDto
+import org.example.cloudstorage.storage.dto.NestingResourceLevelDto
+import org.example.cloudstorage.storage.dto.StorageResourceType
 import org.example.cloudstorage.storage.entity.repository.StoragePathRepository
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
@@ -15,29 +17,48 @@ class StoragePathRepositoryImpl(
     private val jdbcTemplate: NamedParameterJdbcTemplate
 ) : StoragePathRepository {
 
-    override fun findLastParent(objectNames: List<String>, personId: Long): NestingLevelDto? {
+    override fun findLastParent(objectNames: List<String>, personId: Long): NestingResourceLevelDto? {
         val param = MapSqlParameterSource()
             .addValue("objectNames", objectNames.toTypedArray())
             .addValue("personId", personId)
 
-        return jdbcTemplate.query(FIND_LAST_PARENT_SQL, param, mapToNestingLevelDto).firstOrNull()
+        return jdbcTemplate.query(FIND_LAST_PARENT_SQL, param, mapToNestingResourceLevelDto).firstOrNull()
     }
 
-    private val mapToNestingLevelDto = RowMapper { rs, _ ->
-        NestingLevelDto(
+    override fun updateDeletedTime(uuid: UUID, deleteAt: Instant?): Int {
+        val deleteTimestamp = if (deleteAt == null) null else Timestamp.from(deleteAt)
+
+        val param = MapSqlParameterSource()
+            .addValue("uuid", uuid)
+            .addValue("deleteTime", deleteTimestamp)
+
+        return jdbcTemplate.update(UPDATE_DELETED_SQL, param)
+    }
+
+    override fun findTrash(personId: Long): List<TrashResourcesDto> {
+        val param = MapSqlParameterSource()
+            .addValue("personId", personId)
+        return jdbcTemplate.query(FIND_TRASH_ROOT_SQL, param, mapToTrashResourcesDto)
+    }
+
+    private val mapToTrashResourcesDto = RowMapper { rs, _ ->
+        TrashResourcesDto(
+            uuid = rs.getObject("uuid", UUID::class.java),
+            dataName = rs.getString("data_name"),
+            deleteAt = rs.getTimestamp("delete_at").toInstant(),
+            type = if (rs.getBoolean("is_dir")) StorageResourceType.DIRECTORY else StorageResourceType.FILE,
+            size = rs.getLong("size"),
+        )
+    }
+
+    private val mapToNestingResourceLevelDto = RowMapper { rs, _ ->
+        NestingResourceLevelDto(
             uuid = rs.getObject("uuid", UUID::class.java),
             dataName = rs.getString("data_name"),
             nestingLevel = rs.getInt("nesting_level"),
         )
     }
 
-    override fun markAsDeleted(uuid: UUID, deleteAt: Instant): Int {
-        val param = MapSqlParameterSource()
-            .addValue("uuid", uuid)
-            .addValue("deleteTime", Timestamp.from(deleteAt))
-
-        return jdbcTemplate.update(MARK_DELETED_SQL, param)
-    }
 
     companion object {
         val FIND_LAST_PARENT_SQL = """
@@ -61,7 +82,7 @@ class StoragePathRepositoryImpl(
                 LIMIT 1;
     """.trimIndent()
 
-        val MARK_DELETED_SQL = """
+        val UPDATE_DELETED_SQL = """
                 WITH RECURSIVE descendants AS (
                 SELECT uuid FROM storage_objects
                 WHERE uuid = :uuid
@@ -73,6 +94,18 @@ class StoragePathRepositoryImpl(
                 UPDATE storage_objects
                 SET delete_at = :deleteTime
                 WHERE uuid IN (SELECT uuid FROM descendants)                
+    """.trimIndent()
+
+        val FIND_TRASH_ROOT_SQL = """
+                SELECT child.* FROM storage_objects as child
+                LEFT JOIN storage_objects parent on parent.uuid = child.parent_uuid
+                WHERE child.person_id = :personId
+                AND child.delete_at IS NOT NULL
+                AND (
+                    child.parent_uuid IS NULL
+                    OR
+                    parent.delete_at IS NULL
+                    );
     """.trimIndent()
     }
 }
