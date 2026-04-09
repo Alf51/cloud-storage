@@ -1,8 +1,11 @@
 package org.example.cloudstorage.storage.impl
 
 import org.example.cloudstorage.persistence.entity.repository.PersonRepository
+import org.example.cloudstorage.storage.ResourceRelativePathDto
+import org.example.cloudstorage.storage.StorageObjectDto
 import org.example.cloudstorage.storage.api.FileMetaDataService
 import org.example.cloudstorage.storage.dto.*
+import org.example.cloudstorage.storage.dto.mapper.toStorageDto
 import org.example.cloudstorage.storage.dto.mapper.toSuccessDto
 import org.example.cloudstorage.storage.dto.mapper.toSuccessDtoList
 import org.example.cloudstorage.storage.entity.StorageObject
@@ -117,19 +120,19 @@ class FileMetaDataServiceImpl(
     }
 
     @Transactional
-    override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): ResourceSuccessUploadedDto {
+    override fun getStorageObjectInfo(resourceMetaDataDto: ResourceMetaDataDto): StorageObjectDto {
         val nestingLevelDto = getLastParent(resourceMetaDataDto);
 
         val storageObject = storageRepository.findById(nestingLevelDto.uuid)
             .orElseThrow { ResourceNotFoundException("Resource not found in path='${resourceMetaDataDto.path}'") }
 
-        return storageObject.toSuccessDto(resourceMetaDataDto.path)
+        return storageObject.toStorageDto(resourceMetaDataDto.path)
     }
 
     @Transactional
     override fun markedDeleteResource(resourceMetaDataDto: ResourceMetaDataDto) {
         val nestingLevelDto = getLastParent(resourceMetaDataDto)
-        storageRepository.updateDeletedTime(nestingLevelDto.uuid, Instant.now())
+        storageRepository.updateDeletedTime(nestingLevelDto.uuid, resourceMetaDataDto.personId, Instant.now())
 
         log.debug("Data is marked delete in path: {}", resourceMetaDataDto.path)
     }
@@ -178,7 +181,7 @@ class FileMetaDataServiceImpl(
     @Transactional
     override fun restoreResource(moveResourceDto: ShortTrashResourcesDto) {
         runCatching {
-            storageRepository.updateDeletedTime(moveResourceDto.uuid, null)
+            storageRepository.updateDeletedTime(moveResourceDto.uuid, moveResourceDto.personId, null)
         }.onFailure { exception ->
             when (exception) {
                 is DuplicateKeyException -> throw DataNotUniqueException("Файл с таким именем уже существует")
@@ -198,6 +201,9 @@ class FileMetaDataServiceImpl(
             .orElseThrow { ResourceNotFoundException("Resource not found by uuid: '$uuid'") }
     }
 
+    override fun findAllResourceWithRelativePath(parentUuid: UUID, personId: Long, prefixPath: String): List<ResourceRelativePathDto> {
+        return storageRepository.findAllResourceWithRelativePath(personId, parentUuid, prefixPath)
+    }
 
     private fun updateStorageObject(uuid: UUID, parentUuid: UUID?, newName: String): StorageObject {
         val originalResource = storageRepository.findById(uuid)

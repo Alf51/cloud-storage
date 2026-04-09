@@ -1,5 +1,7 @@
 package org.example.cloudstorage.storage.api
 
+import org.example.cloudstorage.storage.ResourceRelativePathDto
+import org.example.cloudstorage.storage.StorageObjectDto
 import org.example.cloudstorage.storage.dto.*
 import org.example.cloudstorage.storage.entity.StorageObject
 import java.util.UUID
@@ -9,11 +11,12 @@ interface FileMetaDataService {
     fun createDirectory(path: String, personId: Long): DirectoryResponseDto
     fun getDirInfoContent(resourceMetaDataDto: ResourceMetaDataDto): List<ResourceSuccessUploadedDto>
     fun delete(uuid: UUID)
-    fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): ResourceSuccessUploadedDto
+    fun getStorageObjectInfo(resourceMetaDataDto: ResourceMetaDataDto): StorageObjectDto
     fun markedDeleteResource(resourceMetaDataDto: ResourceMetaDataDto)
     fun moveResource(moveResourceDto: MoveResourceDto): ResourceSuccessUploadedDto
     fun restoreResource(moveResourceDto: ShortTrashResourcesDto)
     fun getTrash(personId: Long): List<TrashResourcesDto>
     fun getResource(uuid: UUID): StorageObject
     fun getAllChildrenUuid(parentUuid: UUID, personId: Long, isDeleted: Boolean): List<UUID>
+    fun findAllResourceWithRelativePath(parentUuid: UUID, personId: Long, prefixPath: String): List<ResourceRelativePathDto>
 }

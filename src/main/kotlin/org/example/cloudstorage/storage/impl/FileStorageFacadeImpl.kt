@@ -1,14 +1,21 @@
 package org.example.cloudstorage.storage.impl
 
 import io.minio.errors.MinioException
+import org.example.cloudstorage.storage.DownloadResourceDto
 import org.example.cloudstorage.storage.api.CloudStorageService
 import org.example.cloudstorage.storage.api.FileMetaDataService
 import org.example.cloudstorage.storage.api.FileStorageFacade
 import org.example.cloudstorage.storage.dto.*
+import org.example.cloudstorage.storage.dto.mapper.toSuccessDto
 import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
 
 @Service
 class FileStorageFacadeImpl(
@@ -44,7 +51,8 @@ class FileStorageFacadeImpl(
     }
 
     override fun getResourceInfo(resourceMetaDataDto: ResourceMetaDataDto): ResourceSuccessUploadedDto {
-        return fileMetaDataService.getResourceInfo(resourceMetaDataDto)
+        val storageDto = fileMetaDataService.getStorageObjectInfo(resourceMetaDataDto)
+        return storageDto.toSuccessDto()
     }
 
     //todo создать крон метод, который будет отлавливать мёртвые объекты в хранилище
@@ -76,7 +84,7 @@ class FileStorageFacadeImpl(
 
     //todo создать крону в будущем при рефакторинге, которая проверит нет ли мусора раз в день
     override fun deleteResource(dto: ShortTrashResourcesDto) {
-        val userPrefixKey = "user-${dto.personId}-files/"
+        val userPrefixKey = getUserPrefixKey(dto.personId)
         val isDir = fileMetaDataService.getResource(dto.uuid).isDir
         val objectKey = userPrefixKey + dto.uuid.toString()
 
@@ -89,6 +97,42 @@ class FileStorageFacadeImpl(
         }
 
         fileMetaDataService.delete(dto.uuid)
+    }
+
+    override fun download(dto: ResourceMetaDataDto): DownloadResourceDto {
+        val storageDto = fileMetaDataService.getStorageObjectInfo(dto)
+        val isDir = storageDto.type == StorageResourceType.DIRECTORY
+
+        if (isDir) {
+            val zipName = "${storageDto.name.removeSuffix("/")}.zip"
+            val filesWithPathList =
+                fileMetaDataService.findAllResourceWithRelativePath(storageDto.uuid, dto.personId, dto.path)
+            val streamBody = StreamingResponseBody { responseOut ->
+                ZipOutputStream(responseOut).use { zipOutStream ->
+                    for (fileRelativePathDto in filesWithPathList) {
+                        val zipEntry = ZipEntry(fileRelativePathDto.fullName)
+                        val currentKey = getUserPrefixKey(dto.personId) + fileRelativePathDto.uuid
+                        zipOutStream.putNextEntry(zipEntry)
+
+                        if (!fileRelativePathDto.isDir) {
+                            val currentKey = getUserPrefixKey(dto.personId) + fileRelativePathDto.uuid
+                            cloudStorageService.getStream(currentKey).use { it.copyTo(zipOutStream) }
+                        }
+
+                        zipOutStream.closeEntry()
+                    }
+                }
+            }
+            return DownloadResourceDto(streamBody, zipName, MediaType.valueOf("application/zip"))
+        } else {
+            val fileName = storageDto.name
+            val streamBody = StreamingResponseBody { responseOut ->
+                val key = getUserPrefixKey(dto.personId) + storageDto.uuid
+                cloudStorageService.getStream(key).use { it.transferTo(responseOut) }
+                responseOut.close()
+            }
+            return DownloadResourceDto(streamBody, fileName, MediaType.APPLICATION_OCTET_STREAM)
+        }
     }
 
     override fun createDirectory(path: String, personId: Long): DirectoryResponseDto {
@@ -109,6 +153,12 @@ class FileStorageFacadeImpl(
 
     override fun getTrash(personId: Long): List<TrashResourcesDto> {
         return fileMetaDataService.getTrash(personId)
+    }
+
+    private fun getUserPrefixKey(personId: Long) = "user-$personId-files/"
+
+    private fun downloadDir() {
+
     }
 
     companion object {

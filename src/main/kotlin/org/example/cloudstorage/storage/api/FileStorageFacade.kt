@@ -1,5 +1,6 @@
 package org.example.cloudstorage.storage.api
 
+import org.example.cloudstorage.storage.DownloadResourceDto
 import org.example.cloudstorage.storage.dto.*
 
 interface FileStorageFacade {
@@ -12,4 +13,5 @@ interface FileStorageFacade {
     fun restoreResource(moveResourceDto: ShortTrashResourcesDto)
     fun getTrash(personId: Long): List<TrashResourcesDto>
     fun deleteResource(dto: ShortTrashResourcesDto)
+    fun download(dto: ResourceMetaDataDto): DownloadResourceDto
 }

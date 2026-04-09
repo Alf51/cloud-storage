@@ -1,5 +1,6 @@
 package org.example.cloudstorage.storage.entity.repository.impl
 
+import org.example.cloudstorage.storage.ResourceRelativePathDto
 import org.example.cloudstorage.storage.dto.TrashResourcesDto
 import org.example.cloudstorage.storage.dto.NestingResourceLevelDto
 import org.example.cloudstorage.storage.dto.StorageResourceType
@@ -25,12 +26,13 @@ class StoragePathRepositoryImpl(
         return jdbcTemplate.query(FIND_LAST_PARENT_SQL, param, mapToNestingResourceLevelDto).firstOrNull()
     }
 
-    override fun updateDeletedTime(uuid: UUID, deleteAt: Instant?): Int {
+    override fun updateDeletedTime(uuid: UUID, personId: Long, deleteAt: Instant?): Int {
         val deleteTimestamp = if (deleteAt == null) null else Timestamp.from(deleteAt)
 
         val param = MapSqlParameterSource()
             .addValue("uuid", uuid)
             .addValue("deleteTime", deleteTimestamp)
+            .addValue("personId", personId)
 
         return jdbcTemplate.update(UPDATE_DELETED_SQL, param)
     }
@@ -39,6 +41,27 @@ class StoragePathRepositoryImpl(
         val param = MapSqlParameterSource()
             .addValue("personId", personId)
         return jdbcTemplate.query(FIND_TRASH_ROOT_SQL, param, mapToTrashResourcesDto)
+    }
+
+    override fun findAllResourceWithRelativePath(
+        personId: Long,
+        parentUuid: UUID,
+        prefixPath: String
+    ): List<ResourceRelativePathDto> {
+        val param = MapSqlParameterSource()
+            .addValue("personId", personId)
+            .addValue("parentUuid", parentUuid)
+            .addValue("prefixPath", prefixPath)
+
+        return jdbcTemplate.query(FIND_ALL_WITH_ROOT_PATH_SQL, param, mapToResourceRelativePathDto)
+    }
+
+    private val mapToResourceRelativePathDto = RowMapper { rs, _ ->
+        ResourceRelativePathDto(
+            uuid = rs.getObject("uuid", UUID::class.java),
+            fullName = rs.getString("relative_path"),
+            isDir = rs.getBoolean("is_dir"),
+        )
     }
 
     private val mapToTrashResourcesDto = RowMapper { rs, _ ->
@@ -85,7 +108,7 @@ class StoragePathRepositoryImpl(
         val UPDATE_DELETED_SQL = """
                 WITH RECURSIVE descendants AS (
                 SELECT uuid FROM storage_objects
-                WHERE uuid = :uuid
+                WHERE uuid = :uuid and person_id=:personId
                 
                 UNION ALL 
                 SELECT child.uuid FROM storage_objects child
@@ -107,5 +130,29 @@ class StoragePathRepositoryImpl(
                     parent.delete_at IS NULL
                     );
     """.trimIndent()
+
+        val FIND_ALL_WITH_ROOT_PATH_SQL = """
+        WITH RECURSIVE file_tree AS (
+            SELECT
+                uuid,
+                is_dir,
+                CAST((:prefixPath || data_name) AS TEXT) AS relative_path
+            FROM storage_objects as parent
+            WHERE parent_uuid = :parentUuid and person_id = :personId
+              AND delete_at IS NULL
+
+            UNION ALL
+
+            SELECT
+                child.uuid,
+                child.is_dir,
+                CAST((relative_path || child.data_name) AS TEXT) AS relative_path
+            FROM storage_objects child
+                     JOIN file_tree parent_tree ON child.parent_uuid = parent_tree.uuid
+            WHERE child.delete_at IS NULL
+        )
+        SELECT uuid, relative_path, is_dir FROM file_tree;
+    """.trimIndent()
+
     }
 }

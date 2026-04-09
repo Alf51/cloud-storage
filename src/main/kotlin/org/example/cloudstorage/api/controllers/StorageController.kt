@@ -5,10 +5,11 @@ import jakarta.validation.constraints.NotBlank
 import org.example.cloudstorage.storage.api.FileStorageFacade
 import org.example.cloudstorage.storage.dto.*
 import org.example.cloudstorage.usecases.services.PersonService
-import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
+import org.springframework.http.*
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody
+import java.nio.charset.StandardCharsets
 import java.util.*
 
 @RestController
@@ -123,5 +124,28 @@ class StorageController(
         val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
         fileStorageFacade.markAsDelete(resourceMetaDataDto)
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build()
+    }
+
+    @GetMapping("/resource/download")
+    fun download(
+        @RequestParam("path")
+        @NotBlank(message = "Path can not be empty") //todo можно вынести в статику, но для удаления точно оставить
+        path: String
+    ): ResponseEntity<StreamingResponseBody> {
+        val personId = personService.getCurrentUserId()
+        val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
+        val result = fileStorageFacade.download(resourceMetaDataDto)
+
+        val contentDisposition = ContentDisposition.attachment()
+            .filename(result.name, StandardCharsets.UTF_8)
+            .build()
+            .toString()
+
+        return ResponseEntity
+            .ok()
+            .contentType(result.mediaType)
+            .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
+            .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, HttpHeaders.CONTENT_DISPOSITION)
+            .body(result.streamBody)
     }
 }

@@ -1,9 +1,6 @@
 package org.example.cloudstorage.storage.impl
 
-import io.minio.MinioClient
-import io.minio.PutObjectArgs
-import io.minio.RemoveObjectArgs
-import io.minio.RemoveObjectsArgs
+import io.minio.*
 import io.minio.errors.MinioException
 import io.minio.messages.DeleteObject
 import org.example.cloudstorage.storage.api.CloudStorageService
@@ -12,6 +9,7 @@ import org.example.cloudstorage.storage.dto.ResourceUploadDto
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import java.io.InputStream
 
 
 @Service
@@ -49,6 +47,21 @@ class CloudStorageServiceImpl(
         } catch (e: MinioException) {
             logAndThrowException(e)
         }
+    }
+
+    override fun getStream(objectKey: String): InputStream {
+        try {
+            val stream = minioClient.getObject(
+                GetObjectArgs.builder()
+                    .bucket(minioProperties.bucketName)
+                    .`object`(objectKey)
+                    .build()
+            )
+            return stream
+        } catch (e: MinioException) {
+            logAndThrowException(e)
+        }
+        return InputStream.nullInputStream()
     }
 
     override fun deleteResource(objectKeyList: List<String>) {
