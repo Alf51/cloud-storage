@@ -19,4 +19,5 @@ interface FileMetaDataService {
     fun getResource(uuid: UUID): StorageObject
     fun getAllChildrenUuid(parentUuid: UUID, personId: Long, isDeleted: Boolean): List<UUID>
     fun findAllResourceWithRelativePath(parentUuid: UUID, personId: Long, prefixPath: String): List<ResourceRelativePathDto>
+    fun searchResource(personId: Long, prefixName: String): List<ResourceSuccessUploadedDto>
 }

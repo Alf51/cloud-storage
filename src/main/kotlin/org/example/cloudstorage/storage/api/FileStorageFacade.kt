@@ -14,4 +14,5 @@ interface FileStorageFacade {
     fun getTrash(personId: Long): List<TrashResourcesDto>
     fun deleteResource(dto: ShortTrashResourcesDto)
     fun download(dto: ResourceMetaDataDto): DownloadResourceDto
+    fun search(personId: Long, prefixName: String): List<ResourceSuccessUploadedDto>
 }

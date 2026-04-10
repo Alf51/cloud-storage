@@ -10,10 +10,7 @@ import org.example.cloudstorage.storage.dto.mapper.toSuccessDto
 import org.example.cloudstorage.storage.dto.mapper.toSuccessDtoList
 import org.example.cloudstorage.storage.entity.StorageObject
 import org.example.cloudstorage.storage.entity.repository.StorageRepository
-import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
-import org.example.cloudstorage.storage.exceptions.DirectoryNotFoundException
-import org.example.cloudstorage.storage.exceptions.ParentNotExistedException
-import org.example.cloudstorage.storage.exceptions.ResourceNotFoundException
+import org.example.cloudstorage.storage.exceptions.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DuplicateKeyException
@@ -32,6 +29,7 @@ class FileMetaDataServiceImpl(
     override fun uploadMetaData(resourceUploadDto: ResourceUploadDto): MetaDataDto {
         val fullPath = normalizeFullPath(resourceUploadDto.path, resourceUploadDto.dataName)
         val splitPath = splitPath(fullPath)
+        validatePathSegments(splitPath)
         val nestingLevelDto = storageRepository.findLastParent(splitPath, resourceUploadDto.personId)
 
         val nestingLevel = nestingLevelDto?.nestingLevel ?: 0
@@ -58,6 +56,7 @@ class FileMetaDataServiceImpl(
         }
 
         val splitPath = splitPath(normalizedPath)
+        validatePathSegments(splitPath)
         val nestingLevelDto = storageRepository.findLastParent(splitPath, personId)
         val nestingLevel = nestingLevelDto?.nestingLevel ?: 0
 
@@ -146,13 +145,14 @@ class FileMetaDataServiceImpl(
         val fullPathTo = normalizeFullPath(moveResourceDto.to, "")
         val normalizePathTo = if (isDir(fullPathFrom) && !isDir(fullPathTo)) {
             fullPathTo.plus("/")
-        } else if (!isDir(fullPathTo)) {
+        } else if (!isDir(fullPathFrom)) {
             fullPathTo.removeSuffix("/")
         } else {
             fullPathTo
         }
 
         val splitPathTo = splitPath(normalizePathTo)
+        validatePathSegments(splitPathTo)
 
         val nestingLevelTo = storageRepository.findLastParent(splitPathTo, moveResourceDto.personId)
 
@@ -201,8 +201,14 @@ class FileMetaDataServiceImpl(
             .orElseThrow { ResourceNotFoundException("Resource not found by uuid: '$uuid'") }
     }
 
+    @Transactional
     override fun findAllResourceWithRelativePath(parentUuid: UUID, personId: Long, prefixPath: String): List<ResourceRelativePathDto> {
         return storageRepository.findAllResourceWithRelativePath(personId, parentUuid, prefixPath)
+    }
+
+    @Transactional
+    override fun searchResource(personId: Long, prefixName: String): List<ResourceSuccessUploadedDto> {
+        return storageRepository.searchResource(personId, prefixName)
     }
 
     private fun updateStorageObject(uuid: UUID, parentUuid: UUID?, newName: String): StorageObject {
@@ -291,6 +297,17 @@ class FileMetaDataServiceImpl(
 
     private fun isDir(path: String): Boolean = path.endsWith("/")
 
+    private fun validatePathSegments(parts: List<String>) {
+        val forbiddenChars = Regex("[<>:\"|?*\\x00-\\x1F]")
+
+        for (part in parts) {
+            val cleanName = part.removeSuffix("/")
+
+            if (forbiddenChars.containsMatchIn(cleanName)) {
+                throw InvalidResourceNameException("Имя '$cleanName' содержит недопустимые символы (<, >, :, \", |, ?, *)")
+            }
+        }
+    }
 
     companion object {
         val log: Logger = LoggerFactory.getLogger(FileMetaDataServiceImpl::class.java)

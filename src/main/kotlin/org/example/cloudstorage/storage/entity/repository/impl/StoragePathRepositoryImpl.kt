@@ -3,6 +3,7 @@ package org.example.cloudstorage.storage.entity.repository.impl
 import org.example.cloudstorage.storage.ResourceRelativePathDto
 import org.example.cloudstorage.storage.dto.TrashResourcesDto
 import org.example.cloudstorage.storage.dto.NestingResourceLevelDto
+import org.example.cloudstorage.storage.dto.ResourceSuccessUploadedDto
 import org.example.cloudstorage.storage.dto.StorageResourceType
 import org.example.cloudstorage.storage.entity.repository.StoragePathRepository
 import org.springframework.jdbc.core.RowMapper
@@ -54,6 +55,23 @@ class StoragePathRepositoryImpl(
             .addValue("prefixPath", prefixPath)
 
         return jdbcTemplate.query(FIND_ALL_WITH_ROOT_PATH_SQL, param, mapToResourceRelativePathDto)
+    }
+
+    override fun searchResource(personId: Long, prefixName: String): List<ResourceSuccessUploadedDto> {
+        val param = MapSqlParameterSource()
+            .addValue("personId", personId)
+            .addValue("prefixName", prefixName)
+
+        return jdbcTemplate.query(SEARCH_BY_PREFIX_NAME_SQL, param, mapToResourceSuccessUploadedDto)
+    }
+
+    private val mapToResourceSuccessUploadedDto = RowMapper { rs, _ ->
+        ResourceSuccessUploadedDto(
+            path = rs.getString("path"),
+            name = rs.getString("data_name"),
+            size = rs.getLong("size"),
+            type = if (rs.getBoolean("is_dir")) StorageResourceType.DIRECTORY else StorageResourceType.FILE
+        )
     }
 
     private val mapToResourceRelativePathDto = RowMapper { rs, _ ->
@@ -153,6 +171,38 @@ class StoragePathRepositoryImpl(
         )
         SELECT uuid, relative_path, is_dir FROM file_tree;
     """.trimIndent()
+
+        val SEARCH_BY_PREFIX_NAME_SQL = """
+            WITH RECURSIVE search_tree AS (SELECT target.data_name,
+                                                  target.size,
+                                                  target.is_dir,
+                                                  target.uuid,
+                                                  target.parent_uuid,
+                                                  CAST('' AS TEXT) AS relative_path
+                                           FROM storage_objects AS target
+                                           WHERE person_id = :personId
+                                             AND data_name ILIKE (:prefixName || '%')
+
+                                           UNION ALL
+                                           SELECT current_step.data_name,
+                                                  current_step.size,
+                                                  current_step.is_dir,
+                                                  current_step.uuid,
+                                                  parent.parent_uuid,
+                                                  CAST((parent.data_name || relative_path) AS TEXT) AS relative_path
+                                           FROM storage_objects AS parent
+                                                    JOIN search_tree AS current_step ON parent.uuid = current_step.parent_uuid)
+            SELECT search_tree.data_name,
+                   search_tree.size,
+                   search_tree.is_dir,
+                   CASE
+                       WHEN search_tree.relative_path = '' THEN '/'
+                       ELSE search_tree.relative_path
+                       END AS path
+
+            FROM search_tree
+            WHERE parent_uuid IS NULL;
+        """.trimIndent()
 
     }
 }

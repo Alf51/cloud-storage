@@ -111,7 +111,6 @@ class FileStorageFacadeImpl(
                 ZipOutputStream(responseOut).use { zipOutStream ->
                     for (fileRelativePathDto in filesWithPathList) {
                         val zipEntry = ZipEntry(fileRelativePathDto.fullName)
-                        val currentKey = getUserPrefixKey(dto.personId) + fileRelativePathDto.uuid
                         zipOutStream.putNextEntry(zipEntry)
 
                         if (!fileRelativePathDto.isDir) {
@@ -155,11 +154,11 @@ class FileStorageFacadeImpl(
         return fileMetaDataService.getTrash(personId)
     }
 
-    private fun getUserPrefixKey(personId: Long) = "user-$personId-files/"
-
-    private fun downloadDir() {
-
+    override fun search(personId: Long, prefixName: String): List<ResourceSuccessUploadedDto> {
+        return fileMetaDataService.searchResource(personId, prefixName)
     }
+
+    private fun getUserPrefixKey(personId: Long) = "user-$personId-files/"
 
     companion object {
         val log: Logger = LoggerFactory.getLogger(FileStorageFacadeImpl::class.java)

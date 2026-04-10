@@ -148,4 +148,15 @@ class StorageController(
             .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, HttpHeaders.CONTENT_DISPOSITION)
             .body(result.streamBody)
     }
+
+    @GetMapping("/resource/search")
+    fun search(
+        @RequestParam("query")
+        @NotBlank(message = "query can not be empty")
+        query: String
+    ): ResponseEntity<List<ResourceSuccessUploadedDto>> {
+        val personId = personService.getCurrentUserId()
+        val result = fileStorageFacade.search(personId, query)
+        return ResponseEntity.status(HttpStatus.OK).body(result)
+    }
 }
