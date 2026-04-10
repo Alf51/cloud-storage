@@ -1,8 +1,8 @@
 package org.example.cloudstorage.storage.dto
 
-data class DataSuccessUploadedDto(
+data class ResourceSuccessUploadedDto(
     val path: String,
     val name: String,
     val size: Long?,
-    val type: StorageDataType,
+    val type: StorageResourceType,
 )

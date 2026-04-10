@@ -63,6 +63,7 @@ databaseChangeLog:
         - addUniqueConstraint:
             columnNames: person_id, parent_uuid, data_name
             tableName: storage_objects
+            constraintName: storage_objects_person_id_parent_uuid_data_name_key
 
 
 

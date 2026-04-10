@@ -1,9 +1,6 @@
 package org.example.cloudstorage.api.controllers
 
-import org.example.cloudstorage.storage.exceptions.DataNotUniqueException
-import org.example.cloudstorage.storage.exceptions.DirectoryNotFoundException
-import org.example.cloudstorage.storage.exceptions.ParentNotExistedException
-import org.example.cloudstorage.storage.exceptions.ResourceNotFoundException
+import org.example.cloudstorage.storage.exceptions.*
 import org.example.cloudstorage.usecases.exceptions.AuthFailException
 import org.example.cloudstorage.usecases.exceptions.UserAlreadyExistsException
 import org.example.cloudstorage.usecases.utils.validationts.ErrorValidatorMessage
@@ -70,6 +67,12 @@ class GlobalControllerAdvice(
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorAnswer(message))
     }
 
+    @ExceptionHandler(InvalidResourceNameException::class)
+    fun handleInvalidResourceNameException(exception: InvalidResourceNameException): ResponseEntity<ErrorAnswer> {
+        val message = exception.message ?: "Invalid resource name"
+        LOG.warn("INVALID RESOURCE NAME: '{}'", message)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorAnswer(message))
+    }
 
     data class ErrorAnswer(val message: String, val timestamp: Long? = System.currentTimeMillis()) {}
 

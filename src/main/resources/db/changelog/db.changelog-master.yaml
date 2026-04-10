@@ -15,3 +15,5 @@ databaseChangeLog:
       file: db/changelog/changeset/26.03.26-drop-not-null-constraint.yaml
   - include:
       file: db/changelog/changeset/28.03.26-add-timestamp-column-in-storage-objects.yaml
+  - include:
+      file: db/changelog/changeset/07.04.26-replace-unique-constraint-with-partial-index.yaml

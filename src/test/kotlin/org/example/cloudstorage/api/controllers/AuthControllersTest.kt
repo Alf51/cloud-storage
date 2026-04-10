@@ -57,7 +57,7 @@ class AuthControllersTest(
         val locale = Locale.forLanguageTag("ru-RU")
         val errorLoginMessageSize = messageSource.getMessage("validation.person.username.size", null, locale)
         val errorPasswordMessageNotBlank =
-            messageSource.getMessage("validation.person.password.not-blank", null, locale)
+            messageSource.getMessage("validation.not-blank", null, locale)
 
         //when
         val mvcResult: MvcResult = mockMvc.perform(

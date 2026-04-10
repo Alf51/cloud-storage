@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      dbms: postgresql
+      id: replace-unique-constraint-with-partial-index
+      author: GoldenAlf
+      changes:
+        - dropUniqueConstraint:
+            constraintName: storage_objects_person_id_parent_uuid_data_name_key
+            tableName: storage_objects
+
+        - sql:
+            dbms: postgresql
+            sql: >
+              CREATE UNIQUE INDEX idx_storage_active
+              ON storage_objects(
+                                 person_id,
+                                 data_name,
+                                 COALESCE(parent_uuid, '00000000-0000-0000-0000-000000000000'::uuid)
+                                )
+              WHERE delete_at is null;
