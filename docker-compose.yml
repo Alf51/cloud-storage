@@ -30,7 +30,20 @@ services:
       - s3-storage-volume:/data
     command: server /data --console-address ":9001"
 
+  redis:
+    image: redis:8.6.2-alpine
+    container_name: redis-container
+    restart: always
+    ports:
+      - '6380:6379'
+    volumes:
+      - redis-data:/data
+    environment:
+      REDIS_PASSWORD: '${REDIS_PASSWORD}'
+
+
 volumes:
   cloud-storage-db: # команда создать виртуальное хранилище, где мы сохраним данные БД, в случае удаления контейнера с БД
     name: 'cloud-storage-volume' # для удобства отображения имени, чтобы докер не присвоил рандомное имя ? А чтн
   s3-storage-volume:
+  redis-data:

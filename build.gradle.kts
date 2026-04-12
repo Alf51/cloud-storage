@@ -30,10 +30,13 @@ dependencies {
     val postgresqlVersion = "42.7.8"
     val minIoVersion = "8.6.0"
 
+//    starter
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
+
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.liquibase:liquibase-core")
     implementation("org.postgresql:postgresql:$postgresqlVersion")
