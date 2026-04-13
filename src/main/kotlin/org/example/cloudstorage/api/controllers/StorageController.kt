@@ -43,7 +43,7 @@ class StorageController(
     @PostMapping("/directory")
     fun createDirectory(
         @RequestParam("path")
-        @NotBlank(message = "Path can not be empty")
+        @NotBlank(message = "{validation.storage.path}")
         path: String
     ): ResponseEntity<DirectoryResponseDto> {
         val personId = personService.getCurrentUserId()
@@ -54,10 +54,9 @@ class StorageController(
     @GetMapping("/directory")
     fun getDirInfoContent(
         @RequestParam("path")
-        @NotBlank(message = "Path can not be empty") //todo можно вынести в статику
+        @NotBlank(message = "{validation.storage.path}")
         path: String
     ): ResponseEntity<List<ResourceSuccessUploadedDto>> {
-        //todo добавить регуляркуу в параметры метода, чтобы путь начинался и кончался на /
         val personId = personService.getCurrentUserId()
         val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
         val resultList = fileStorageFacade.getDirInfoContent(resourceMetaDataDto)
@@ -67,7 +66,7 @@ class StorageController(
     @GetMapping("/resource")
     fun getResourceInfo(
         @RequestParam("path")
-        @NotBlank(message = "Path can not be empty") //todo можно вынести в статику
+        @NotBlank(message = "{validation.storage.path}")
         path: String
     ): ResponseEntity<ResourceSuccessUploadedDto> {
 
@@ -117,7 +116,7 @@ class StorageController(
     @DeleteMapping("/resource")
     fun markAsDelete(
         @RequestParam("path")
-        @NotBlank(message = "Path can not be empty") //todo можно вынести в статику, но для удаления точно оставить
+        @NotBlank(message = "{validation.storage.path}")
         path: String
     ): ResponseEntity<HttpStatus> {
         val personId = personService.getCurrentUserId()
@@ -129,7 +128,7 @@ class StorageController(
     @GetMapping("/resource/download")
     fun download(
         @RequestParam("path")
-        @NotBlank(message = "Path can not be empty") //todo можно вынести в статику, но для удаления точно оставить
+        @NotBlank(message = "{validation.storage.path}")
         path: String
     ): ResponseEntity<StreamingResponseBody> {
         val personId = personService.getCurrentUserId()
@@ -152,7 +151,7 @@ class StorageController(
     @GetMapping("/resource/search")
     fun search(
         @RequestParam("query")
-        @NotBlank(message = "query can not be empty")
+        @NotBlank(message = "{validation.storage.query}")
         query: String
     ): ResponseEntity<List<ResourceSuccessUploadedDto>> {
         val personId = personService.getCurrentUserId()

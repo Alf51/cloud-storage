@@ -105,7 +105,6 @@ class FileMetaDataServiceImpl(
 
         val splitPath = splitPath(fullPath)
 
-        //todo это же два запроса в БД будет.. мб я всё могу за один запрос сделать ?
         val nestingLevelDto = storageRepository.findLastParent(splitPath, resourceMetaDataDto.personId)
 
         if (nestingLevelDto != null && nestingLevelDto.nestingLevel != splitPath.size) {
