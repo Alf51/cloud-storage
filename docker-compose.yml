@@ -14,18 +14,16 @@ services:
 #   todo   А разве не cloud-storage-volume ?
       - cloud-storage-db:/var/lib/postgresql # Какое хранилище использовать(cloud-storage-db), где мы сохраним данные БД, в случае удаления контейнера
 
-  #todo volumes и environment пробей
   s3:
     image: minio/minio:RELEASE.2025-09-07T16-13-09Z-cpuv1
     container_name: minio-server
     restart: always
     environment:
-#      todo вынести в переменую + проще сделай
-      MINIO_ROOT_USER: 'AKIAIOSFODNN7EXAMPLE'
-      MINIO_ROOT_PASSWORD: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+      MINIO_ROOT_USER: '${STORAGE_ROOT_USER}'
+      MINIO_ROOT_PASSWORD: '${STORAGE_ROOT_PASSWORD}'
     ports:
-      - '9000:9000' # S3 API
-      - '9001:9001' # UI
+      - '${FILE_STORAGE_PORT}:9000' # S3 API
+      - '${FILE_STORAGE_UI_PORT}:9001' # UI
     volumes:
       - s3-storage-volume:/data
     command: server /data --console-address ":9001"
@@ -35,12 +33,10 @@ services:
     container_name: redis-container
     restart: always
     ports:
-      - '6380:6379'
+      - '${REDIS_PORT}:6379'
     volumes:
       - redis-data:/data
-    environment:
-      REDIS_PASSWORD: '${REDIS_PASSWORD}'
-
+    command: redis-server --requirepass ${REDIS_PASSWORD} #redis не умеет читать environment для пользователей, пришлось через команду передавать
 
 volumes:
   cloud-storage-db: # команда создать виртуальное хранилище, где мы сохраним данные БД, в случае удаления контейнера с БД

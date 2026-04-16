@@ -2,6 +2,7 @@ package org.example.cloudstorage.persistence.entity
 
 import jakarta.persistence.*
 import org.example.cloudstorage.storage.entity.StorageObject
+import java.io.Serializable
 
 @Entity
 @Table(name = "Persons")

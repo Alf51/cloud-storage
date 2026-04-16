@@ -1,12 +1,13 @@
 package org.example.cloudstorage.secirity
 
-import org.example.cloudstorage.persistence.entity.Person
+import org.example.cloudstorage.api.dto.PersonDto
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
+import java.io.Serializable
 
 
-class PersonDetails(val person: Person) : UserDetails {
+class PersonDetails(val person: PersonDto) : UserDetails, Serializable {
     override fun getAuthorities(): Collection<GrantedAuthority> {
         return person.roles.map { SimpleGrantedAuthority("ROLE_${it.name}") }
     }

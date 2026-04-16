@@ -13,6 +13,9 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.security.web.context.SecurityContextRepository
+import org.springframework.session.data.redis.RedisIndexedSessionRepository.RedisSession
+import org.springframework.session.data.redis.config.annotation.web.http.EnableRedisIndexedHttpSession
+import org.springframework.session.data.redis.config.annotation.web.http.RedisHttpSessionConfiguration
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
@@ -25,6 +28,7 @@ class SecurityConfiguration(
     @Bean
     //Spring автоматически использует этот, чтобы подменить дефолтную конфигурацию безопасности
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+
         http
             .authorizeHttpRequests { request ->
             request
@@ -42,8 +46,8 @@ class SecurityConfiguration(
                 .addLogoutHandler(auditLogoutHandler)
                 .logoutSuccessHandler(CustomHttpStatusReturningLogoutSuccessHandler())
                 .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
-            } //todo а надо ли ?
+                .deleteCookies("SESSION") //tomcat использует название куки JSESSIONID, а spring session = SESSION
+            }
 
         return http.build()
     }
