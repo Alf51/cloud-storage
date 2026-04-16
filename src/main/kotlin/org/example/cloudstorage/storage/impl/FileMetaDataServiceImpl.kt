@@ -150,26 +150,30 @@ class FileMetaDataServiceImpl(
             fullPathTo
         }
 
+        if (isDir(fullPathFrom) && fullPathTo.startsWith(fullPathFrom)) {
+            throw DataNotUniqueException("Cannot move a directory into itself or its subdirectory")
+        }
+
         val splitPathTo = splitPath(normalizePathTo)
         validatePathSegments(splitPathTo)
 
         val nestingLevelTo = storageRepository.findLastParent(splitPathTo, moveResourceDto.personId)
 
         if (nestingLevelTo != null && nestingLevelTo.nestingLevel == splitPathTo.size) {
-            throw DataNotUniqueException("Resource whit same name is already existed in path: '${moveResourceDto.to}'")
+            throw InvalidResourceNameException("Resource whit same name is already existed in path: '${moveResourceDto.to}'")
         }
 
         val newName = splitPathTo.last()
-        val newSplitPath = splitPathTo.dropLast(1)
+        val targetParentPath = splitPathTo.dropLast(1)
         val newParentDirUuid = if (splitPathTo.size > 1) {
-            val shortDto = ShortResourceUploadDto(moveResourceDto.personId, 0, newSplitPath)
+            val shortDto = ShortResourceUploadDto(moveResourceDto.personId, 0, targetParentPath)
             saveUploadedObject(shortDto, nestingLevelTo).uuid
         } else {
             null
         }
 
         val updatedStorageObject = updateStorageObject(resourceUuid, newParentDirUuid, newName)
-        return updatedStorageObject.toSuccessDto(newSplitPath.joinToString(""))
+        return updatedStorageObject.toSuccessDto(targetParentPath.joinToString(""))
     }
 
 
@@ -183,7 +187,7 @@ class FileMetaDataServiceImpl(
             storageRepository.updateDeletedTime(moveResourceDto.uuid, moveResourceDto.personId, null)
         }.onFailure { exception ->
             when (exception) {
-                is DuplicateKeyException -> throw DataNotUniqueException("Файл с таким именем уже существует")
+                is DuplicateKeyException -> throw DataNotUniqueException("Resource with that name already exists.")
                 else -> throw exception
             }
         }
@@ -303,7 +307,7 @@ class FileMetaDataServiceImpl(
             val cleanName = part.removeSuffix("/")
 
             if (forbiddenChars.containsMatchIn(cleanName)) {
-                throw InvalidResourceNameException("Имя '$cleanName' содержит недопустимые символы (<, >, :, \", |, ?, *)")
+                throw InvalidResourceNameException("Name '$cleanName'  contains invalid characters: $forbiddenChars")
             }
         }
     }

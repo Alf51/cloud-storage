@@ -35,6 +35,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.session:spring-session-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
     implementation("org.jetbrains.kotlin:kotlin-reflect")
@@ -52,8 +53,8 @@ dependencies {
     //testcontainers
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:postgresql")
-//    testImplementation("org.testcontainers:minio")
     testImplementation("org.testcontainers:testcontainers-minio:2.0.2")
+    testImplementation("com.redis.testcontainers:testcontainers-redis:1.6.4")
 
     testImplementation("org.testcontainers:junit-jupiter")
 

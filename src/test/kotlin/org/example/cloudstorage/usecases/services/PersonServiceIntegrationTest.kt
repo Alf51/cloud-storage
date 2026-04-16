@@ -1,6 +1,7 @@
 package org.example.cloudstorage.usecases.services
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.redis.testcontainers.RedisContainer
 import org.assertj.core.api.Assertions.assertThat
 import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
 import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
@@ -24,6 +25,8 @@ import org.testcontainers.containers.MinIOContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
+import org.testcontainers.utility.DockerImageName
+
 
 //todo грокнуть весь класс + по всем анотациям разобраться, мб ГПТ даст ссылки где про это с нуля почитать
 @Testcontainers
@@ -108,6 +111,9 @@ class PersonServiceIntegrationTest(
             .withUserName("testuser")
             .withPassword("testpassword");
 
+        @Container
+        val redis: RedisContainer = RedisContainer(DockerImageName.parse("redis:8.6.2-alpine")).withExposedPorts(6379)
+
         @JvmStatic
         @DynamicPropertySource
         //todo
@@ -116,6 +122,8 @@ class PersonServiceIntegrationTest(
             registry.add("minio.access-key") { "testuser" }
             registry.add("minio.secret-key") { "testpassword" }
             registry.add("minio.bucket-name") { "test-bucket" }
+            registry.add("spring.data.redis.host") { redis.host }
+            registry.add("spring.data.redis.port") { redis.getMappedPort(6379).toString() }
         }
     }
 }

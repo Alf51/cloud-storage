@@ -28,7 +28,7 @@ class PersonService(
     override fun loadUserByUsername(login: String?): UserDetails {
         val existedLogin = login ?: throw UsernameNotFoundException("Login can't be null")
         val person = personRepository.findByLogin(existedLogin) ?: throw UsernameNotFoundException("Login=${login} not found")
-        return PersonDetails(person)
+        return PersonDetails(personMapper.toPersonDto(person))
     }
 
     fun getCurrentUserId(): Long {
@@ -36,7 +36,7 @@ class PersonService(
 
         if (authentication != null && authentication.principal is PersonDetails) {
             val personDetails = authentication.principal as PersonDetails
-            return personDetails.person.id!!
+            return personDetails.person.id
         }
         throw IllegalStateException("Person is not authenticated")
     }

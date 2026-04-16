@@ -70,7 +70,6 @@ class StorageController(
         path: String
     ): ResponseEntity<ResourceSuccessUploadedDto> {
 
-        //todo добавить регуляркуу в параметры метода, чтобы путь начинался и кончался на /
         val personId = personService.getCurrentUserId()
         val resourceMetaDataDto = ResourceMetaDataDto(personId, path)
 
