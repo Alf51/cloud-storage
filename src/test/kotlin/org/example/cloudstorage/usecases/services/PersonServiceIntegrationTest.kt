@@ -67,7 +67,7 @@ class PersonServiceIntegrationTest(
         )
 
         assertThat(savedPerson).isNotNull
-        assertThat(mvcResult.response.status).isEqualTo(HttpStatus.OK.value())
+        assertThat(mvcResult.response.status).isEqualTo(HttpStatus.CREATED.value())
         assertThat(bodyResult.username).isEqualTo(requestDto.username)
         assertThat(savedPerson?.login).isEqualTo(requestDto.username)
         assertThat(savedPerson?.name).isEqualTo(requestDto.name)

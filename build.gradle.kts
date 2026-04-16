@@ -29,6 +29,8 @@ dependencies {
     val mapstructVersion = "1.6.3"
     val postgresqlVersion = "42.7.8"
     val minIoVersion = "8.6.0"
+    val testMinioVersion = "2.0.2"
+    val testRedisVersion = "1.6.4"
 
 //    starter
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
@@ -38,6 +40,7 @@ dependencies {
     implementation("org.springframework.session:spring-session-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.liquibase:liquibase-core")
     implementation("org.postgresql:postgresql:$postgresqlVersion")
@@ -53,8 +56,8 @@ dependencies {
     //testcontainers
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:postgresql")
-    testImplementation("org.testcontainers:testcontainers-minio:2.0.2")
-    testImplementation("com.redis.testcontainers:testcontainers-redis:1.6.4")
+    testImplementation("org.testcontainers:testcontainers-minio:$testMinioVersion")
+    testImplementation("com.redis.testcontainers:testcontainers-redis:$testRedisVersion")
 
     testImplementation("org.testcontainers:junit-jupiter")
 

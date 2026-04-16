@@ -32,7 +32,14 @@ class SecurityConfiguration(
         http
             .authorizeHttpRequests { request ->
             request
-                .requestMatchers("/api/auth/sign-up", "/api/auth/sign-in").permitAll()
+                .requestMatchers(
+                    "/api/auth/sign-up",
+                    "/api/auth/sign-in",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html"
+                ).permitAll()
                 .anyRequest().authenticated()
 
         }
