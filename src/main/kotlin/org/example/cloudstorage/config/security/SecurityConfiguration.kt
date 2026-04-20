@@ -1,5 +1,6 @@
 package org.example.cloudstorage.config.security
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpStatus
@@ -13,9 +14,6 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.security.web.context.SecurityContextRepository
-import org.springframework.session.data.redis.RedisIndexedSessionRepository.RedisSession
-import org.springframework.session.data.redis.config.annotation.web.http.EnableRedisIndexedHttpSession
-import org.springframework.session.data.redis.config.annotation.web.http.RedisHttpSessionConfiguration
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
@@ -24,9 +22,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 class SecurityConfiguration(
     private val auditLogoutHandler: AuditLogoutHandler
 ) {
+    @Value("\${spring.cors.url:localhost:5173}")
+    private lateinit var corsUrl: String
 
     @Bean
-    //Spring автоматически использует этот, чтобы подменить дефолтную конфигурацию безопасности
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
 
         http
@@ -49,7 +48,7 @@ class SecurityConfiguration(
 //            CORS браузеру обращаться к моему API с другого домена, В Spring Boot это делается через бин UrlBasedCorsConfigurationSource
             .cors { cors -> cors.configurationSource(corsCustomConfigurationSource()) }
             .logout { logout -> logout
-                .logoutUrl("/auth/sign-out")
+                .logoutUrl("/api/auth/sign-out")
                 .addLogoutHandler(auditLogoutHandler)
                 .logoutSuccessHandler(CustomHttpStatusReturningLogoutSuccessHandler())
                 .invalidateHttpSession(true)
@@ -63,7 +62,7 @@ class SecurityConfiguration(
 //    Spring будет использовать этот бин для настройки CORS
     fun corsCustomConfigurationSource(): UrlBasedCorsConfigurationSource {
         val corsConfig = CorsConfiguration() //        Создаём объект, в котором будут храниться все правила CORS
-        corsConfig.allowedOrigins = mutableListOf("http://localhost:5173") //todo убрать хардкод
+        corsConfig.allowedOrigins = mutableListOf(corsUrl)
         corsConfig.allowedMethods = mutableListOf("GET", "POST", "DELETE", "PATCH")
         corsConfig.allowCredentials = true
         corsConfig.allowedHeaders = listOf("*") //Разрешаем любые заголовки в запросе (например, Authorization, Content-Type, X-Custom-Header).

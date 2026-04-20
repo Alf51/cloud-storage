@@ -10,6 +10,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.io.InputStream
+import java.util.*
 
 
 @Service
@@ -84,6 +85,18 @@ class CloudStorageServiceImpl(
         } catch (e: MinioException) {
             logAndThrowException(e)
         }
+    }
+
+    override fun getUuids(): Set<UUID> {
+        return minioClient.listObjects(
+            ListObjectsArgs.builder()
+                .bucket(minioProperties.bucketName)
+                .recursive(true)
+                .build()
+        ).mapNotNull { item ->
+            val key = item.get().objectName().substringAfterLast("/")
+            runCatching { UUID.fromString(key) }.getOrNull()
+        }.toSet()
     }
 
     private fun logAndThrowException(e: MinioException) {

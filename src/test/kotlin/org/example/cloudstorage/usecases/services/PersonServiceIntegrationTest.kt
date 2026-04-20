@@ -28,10 +28,9 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.utility.DockerImageName
 
 
-//todo грокнуть весь класс + по всем анотациям разобраться, мб ГПТ даст ссылки где про это с нуля почитать
 @Testcontainers
 @SpringBootTest
-@AutoConfigureMockMvc //todo грокнуть что значит и почему
+@AutoConfigureMockMvc
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class PersonServiceIntegrationTest(
     val personRepository: PersonRepository,
@@ -116,7 +115,6 @@ class PersonServiceIntegrationTest(
 
         @JvmStatic
         @DynamicPropertySource
-        //todo
         fun configureProperties(registry: DynamicPropertyRegistry) {
             registry.add("minio.endpoint") { "http://${minio.host}:${minio.getMappedPort(9000)}" }
             registry.add("minio.access-key") { "testuser" }
