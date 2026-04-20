@@ -18,3 +18,5 @@ STORAGE_ROOT_PASSWORD=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
 REDIS_PASSWORD=123456 #(имя пользователя по умолчанию - default).
 REDIS_PORT=6381
 REDIS_HOST=localhost
+
+CORS_URL=http://localhost:5173
