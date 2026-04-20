@@ -1,6 +1,7 @@
 stages:
   - build
   - tests
+  - package-docker
 
 workflow:
   rules:
@@ -15,11 +16,12 @@ variables:
   MAJOR_VERSION: "1"
   MINOR_VERSION: "0"
   PATCH_VERSION: "0"
-  VERSION: "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}" #todo мб как-то автоматизировать ? Пока так, для теста
+  VERSION: "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}"
 
   DOCKER_HOST: "tcp://docker:2375"
   DOCKER_TLS_CERTDIR: ""
   GRADLE_USER_HOME: ".gradle"
+
 
 services:
   - name: docker:24.0.5-dind
@@ -30,7 +32,11 @@ gradle-build:
   image: gradle:9.2.1-jdk21-alpine
   script:
     - echo "Gradle build version=${VERSION}"
-    - gradle clean assemble
+    - gradle clean build -x test
+  artifacts:
+    paths:
+      - "build/libs/*.jar"
+    expire_in: 2 hour
 
 tests:
   stage: tests
@@ -40,3 +46,20 @@ tests:
   script:
     - echo "Gradle run tests"
     - gradle test
+
+build-docker-backend:
+  stage: package-docker
+  image: docker:24.0.5
+  dependencies:
+    - gradle-build
+  script:
+    - echo "Авторизуемся в GitLab Registry..."
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    - echo "Собираем Docker образ бэкенда..."
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$VERSION "./"
+    - docker build -t $CI_REGISTRY_IMAGE/backend:latest "./"
+
+    - echo "Отправляем образы на витрину гита..."
+    - docker push $CI_REGISTRY_IMAGE/backend:$VERSION
+    - docker push $CI_REGISTRY_IMAGE/backend:latest

@@ -18,7 +18,6 @@ class MinioInitializer(
         val bucketName = minioProperties.bucketName
         val isExistBucket = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build())
 
-        //todo в Kotlin стиле
         if (!isExistBucket) {
             minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build())
             log.info("Bucket $bucketName was created")

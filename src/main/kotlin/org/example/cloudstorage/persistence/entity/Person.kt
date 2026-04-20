@@ -22,7 +22,6 @@ class Person {
     @Column(name = "password")
     var password: String? = null;
 
-//    todo почему EAGER ? «жадная» загрузка, т.е. список ролей загружается вместе с пользователем сразу (не ждет пока к нему обратятся).
     @ElementCollection(targetClass = Role::class, fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
     @CollectionTable(name = "users_role", joinColumns = [JoinColumn(name = "id_client")])

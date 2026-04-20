@@ -28,4 +28,13 @@ interface StorageRepository : JpaRepository<StorageObject, UUID>, StoragePathRep
     @Modifying
     @Query("DELETE FROM StorageObject s WHERE s.uuid = :uuid")
     fun deleteByUuidHard(@Param("uuid") uuid: UUID)
+
+    @Query(
+        """
+        SELECT uuid FROM storage_objects
+        WHERE is_dir = false
+    """, nativeQuery = true
+    )
+    fun findAllUuidFiles(
+    ): Set<UUID>
 }

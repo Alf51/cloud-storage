@@ -214,6 +214,16 @@ class FileMetaDataServiceImpl(
         return storageRepository.searchResource(personId, prefixName)
     }
 
+    @Transactional
+    override fun getAllFileUuids(): Set<UUID> {
+        return storageRepository.findAllUuidFiles()
+    }
+
+    @Transactional
+    override fun deleteAll(uuids: List<UUID>) {
+        storageRepository.deleteAllById(uuids)
+    }
+
     private fun updateStorageObject(uuid: UUID, parentUuid: UUID?, newName: String): StorageObject {
         val originalResource = storageRepository.findById(uuid)
             .orElseThrow { ResourceNotFoundException("Resource not found by uuid: '$uuid'") }
@@ -240,7 +250,7 @@ class FileMetaDataServiceImpl(
 
             val size = if (!isDir) shortResourceUploadDto.size else 0
 
-            //todo contentType доставать из DTO
+            //Пока null, в перспективе contentType доставать из DTO (нет нечего более постоянного, чем временное)
             val currentObject = StorageObject(personRef, parent, currentDataName, size, isDir, null)
             newObjects.add(currentObject)
             lastUploadedObject = currentObject
