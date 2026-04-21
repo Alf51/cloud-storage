@@ -6,7 +6,7 @@ stages:
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-#    - if: '$CI_COMMIT_BRANCH == "main"' #  экономим минуты GitLab'а
+    #    - if: '$CI_COMMIT_BRANCH == "main"' #  экономим минуты GitLab'а
     - when: never
 
     - if: '$CI_COMMIT_BRANCH == "main"'
@@ -48,6 +48,8 @@ tests:
     - gradle test
 
 build-docker-backend:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
   stage: package-docker
   image: docker:24.0.5
   dependencies:
