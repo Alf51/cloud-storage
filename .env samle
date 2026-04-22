@@ -20,3 +20,5 @@ REDIS_PORT=6381
 REDIS_HOST=localhost
 
 CORS_URL=http://localhost:5173
+
+FRONTEND_PORT=80
