@@ -16,7 +16,7 @@ import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
 import org.example.cloudstorage.api.dto.UsernameDto
 import org.example.cloudstorage.api.dto.mapper.PersonMapper
 import org.example.cloudstorage.secirity.AuthService
-import org.example.cloudstorage.usecases.services.PersonService
+import org.example.cloudstorage.usecases.PersonService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*

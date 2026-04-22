@@ -12,7 +12,7 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import org.example.cloudstorage.storage.api.FileStorageFacade
 import org.example.cloudstorage.storage.dto.*
-import org.example.cloudstorage.usecases.services.PersonService
+import org.example.cloudstorage.usecases.PersonService
 import org.springframework.http.*
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile

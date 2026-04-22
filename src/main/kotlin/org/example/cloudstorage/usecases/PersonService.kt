@@ -1,4 +1,4 @@
-package org.example.cloudstorage.usecases.services
+package org.example.cloudstorage.usecases
 
 import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
 import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto

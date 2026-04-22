@@ -10,11 +10,6 @@ services:
       POSTGRES_DB: '${DATABASE_NAME}'
     ports:
       - '${DATABASE_PORT}:5432'
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
-      interval: 5s
-      timeout: 5s
-      retries: 5
     volumes:
       - cloud-storage-db:/var/lib/postgresql # Какое хранилище использовать(cloud-storage-db), где мы сохраним данные БД, в случае удаления контейнера
 
@@ -41,24 +36,6 @@ services:
     volumes:
       - redis-data:/data
     command: redis-server --requirepass ${REDIS_PASSWORD} #redis не умеет читать environment для пользователей, пришлось через команду передавать
-
-  frontend:
-    build:
-      context: \Client Cloud file storage\untitled
-      dockerfile: Dockerfile
-    ports:
-      - "80:80"
-    depends_on:
-      - cloud-storage
-
-  cloud-storage:
-    build:
-      context: \Backend Cloud file storage
-      dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
-    env_file:
-      - .env
 
 volumes:
   cloud-storage-db: # команда создать виртуальное хранилище, где мы сохраним данные БД, в случае удаления контейнера с БД

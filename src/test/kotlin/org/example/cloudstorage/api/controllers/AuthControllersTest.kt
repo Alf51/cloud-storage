@@ -6,7 +6,7 @@ import org.example.cloudstorage.api.dto.mapper.PersonMapper
 import org.example.cloudstorage.config.MessageSourceConfig
 import org.example.cloudstorage.config.security.AuditLogoutHandler
 import org.example.cloudstorage.config.security.SecurityConfiguration
-import org.example.cloudstorage.usecases.services.PersonService
+import org.example.cloudstorage.usecases.PersonService
 import org.example.cloudstorage.usecases.utils.validationts.ErrorValidatorMessage
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
