@@ -6,7 +6,7 @@ stages:
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    #    - if: '$CI_COMMIT_BRANCH == "main"' #  экономим минуты GitLab'а
+    #        - if: '$CI_COMMIT_BRANCH == "main"' #  экономим минуты GitLab'а
     - when: never
 
     - if: '$CI_COMMIT_BRANCH == "main"'
@@ -22,7 +22,6 @@ variables:
   DOCKER_TLS_CERTDIR: ""
   GRADLE_USER_HOME: ".gradle"
 
-
 services:
   - name: docker:24.0.5-dind
     alias: docker
@@ -31,7 +30,7 @@ gradle-build:
   stage: build
   image: gradle:9.2.1-jdk21-alpine
   script:
-    - echo "Gradle build version=${VERSION}"
+    - echo "Собираем проект Gradle build version=${VERSION}"
     - gradle clean build -x test
   artifacts:
     paths:
@@ -44,7 +43,7 @@ tests:
   dependencies:
     - gradle-build
   script:
-    - echo "Gradle run tests"
+    - echo "Запускаем тесты Gradle run tests"
     - gradle test
 
 build-docker-backend:
@@ -55,7 +54,7 @@ build-docker-backend:
   dependencies:
     - gradle-build
   script:
-    - echo "Авторизуемся в GitLab Registry..."
+    - echo "Авторизуемся в gitLab..."
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
     - echo "Собираем Docker образ бэкенда..."
@@ -64,4 +63,4 @@ build-docker-backend:
 
     - echo "Отправляем образы на витрину гита..."
     - docker push $CI_REGISTRY_IMAGE/backend:$VERSION
-    - docker push $CI_REGISTRY_IMAGE/backend:latest
+

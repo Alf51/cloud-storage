@@ -55,7 +55,6 @@ class FileStorageFacadeImpl(
         return storageDto.toSuccessDto()
     }
 
-    //todo создать крон метод, который будет отлавливать мёртвые объекты в хранилище
     private fun upload(resourceUploadDto: ResourceUploadDto): ResourceSuccessUploadedDto {
         val metaDataDto = fileMetaDataService.uploadMetaData(resourceUploadDto)
 
@@ -82,7 +81,6 @@ class FileStorageFacadeImpl(
         )
     }
 
-    //todo создать крону в будущем при рефакторинге, которая проверит нет ли мусора раз в день
     override fun deleteResource(dto: ShortTrashResourcesDto) {
         val userPrefixKey = getUserPrefixKey(dto.personId)
         val isDir = fileMetaDataService.getResource(dto.uuid).isDir
