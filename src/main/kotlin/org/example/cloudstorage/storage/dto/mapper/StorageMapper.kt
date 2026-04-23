@@ -1,6 +1,6 @@
 package org.example.cloudstorage.storage.dto.mapper
 
-import org.example.cloudstorage.storage.StorageObjectDto
+import org.example.cloudstorage.storage.dto.StorageObjectDto
 import org.example.cloudstorage.storage.dto.ResourceSuccessUploadedDto
 import org.example.cloudstorage.storage.dto.StorageResourceType
 import org.example.cloudstorage.storage.entity.StorageObject

@@ -1,6 +1,6 @@
 package org.example.cloudstorage.storage.entity.repository.impl
 
-import org.example.cloudstorage.storage.ResourceRelativePathDto
+import org.example.cloudstorage.storage.dto.ResourceRelativePathDto
 import org.example.cloudstorage.storage.dto.TrashResourcesDto
 import org.example.cloudstorage.storage.dto.NestingResourceLevelDto
 import org.example.cloudstorage.storage.dto.ResourceSuccessUploadedDto

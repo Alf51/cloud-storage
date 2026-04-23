@@ -1,7 +1,7 @@
 package org.example.cloudstorage.storage.impl
 
 import io.minio.errors.MinioException
-import org.example.cloudstorage.storage.DownloadResourceDto
+import org.example.cloudstorage.storage.dto.DownloadResourceDto
 import org.example.cloudstorage.storage.api.CloudStorageService
 import org.example.cloudstorage.storage.api.FileMetaDataService
 import org.example.cloudstorage.storage.api.FileStorageFacade

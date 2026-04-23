@@ -1,7 +1,7 @@
 package org.example.cloudstorage.storage.entity
 
 import jakarta.persistence.*
-import org.example.cloudstorage.persistence.entity.Person
+import org.example.cloudstorage.person.entity.Person
 import java.time.Instant
 import java.util.UUID
 

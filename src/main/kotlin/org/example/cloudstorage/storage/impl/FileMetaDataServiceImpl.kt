@@ -1,8 +1,8 @@
 package org.example.cloudstorage.storage.impl
 
-import org.example.cloudstorage.persistence.entity.repository.PersonRepository
-import org.example.cloudstorage.storage.ResourceRelativePathDto
-import org.example.cloudstorage.storage.StorageObjectDto
+import org.example.cloudstorage.person.repository.PersonRepository
+import org.example.cloudstorage.storage.dto.ResourceRelativePathDto
+import org.example.cloudstorage.storage.dto.StorageObjectDto
 import org.example.cloudstorage.storage.api.FileMetaDataService
 import org.example.cloudstorage.storage.dto.*
 import org.example.cloudstorage.storage.dto.mapper.toStorageDto

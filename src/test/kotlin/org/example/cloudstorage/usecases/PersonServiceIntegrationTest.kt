@@ -2,11 +2,11 @@ package org.example.cloudstorage.usecases
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
-import org.example.cloudstorage.api.dto.RegistrationPersonRequestDto
-import org.example.cloudstorage.api.dto.RegistrationPersonResponseDto
+import org.example.cloudstorage.security.dto.RegistrationPersonRequestDto
+import org.example.cloudstorage.security.dto.RegistrationPersonResponseDto
 import org.example.cloudstorage.config.BaseConfigIntegrationTest
-import org.example.cloudstorage.persistence.entity.Person
-import org.example.cloudstorage.persistence.entity.repository.PersonRepository
+import org.example.cloudstorage.person.entity.Person
+import org.example.cloudstorage.person.repository.PersonRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc

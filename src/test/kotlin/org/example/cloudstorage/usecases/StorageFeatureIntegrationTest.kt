@@ -7,9 +7,9 @@ import io.minio.StatObjectArgs
 import io.minio.messages.DeleteObject
 import org.assertj.core.api.Assertions.assertThat
 import org.example.cloudstorage.config.BaseConfigIntegrationTest
-import org.example.cloudstorage.persistence.entity.Person
-import org.example.cloudstorage.persistence.entity.Role
-import org.example.cloudstorage.persistence.entity.repository.PersonRepository
+import org.example.cloudstorage.person.entity.Person
+import org.example.cloudstorage.person.entity.Role
+import org.example.cloudstorage.person.repository.PersonRepository
 import org.example.cloudstorage.storage.api.FileMetaDataService
 import org.example.cloudstorage.storage.api.FileStorageFacade
 import org.example.cloudstorage.storage.dto.ResourceMetaDataDto

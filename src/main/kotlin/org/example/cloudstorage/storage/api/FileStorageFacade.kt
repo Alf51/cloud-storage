@@ -1,6 +1,6 @@
 package org.example.cloudstorage.storage.api
 
-import org.example.cloudstorage.storage.DownloadResourceDto
+import org.example.cloudstorage.storage.dto.DownloadResourceDto
 import org.example.cloudstorage.storage.dto.*
 
 interface FileStorageFacade {
