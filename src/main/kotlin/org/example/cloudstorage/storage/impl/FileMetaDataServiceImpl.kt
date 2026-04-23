@@ -119,7 +119,7 @@ class FileMetaDataServiceImpl(
 
     @Transactional
     override fun getStorageObjectInfo(resourceMetaDataDto: ResourceMetaDataDto): StorageObjectDto {
-        val nestingLevelDto = getLastParent(resourceMetaDataDto);
+        val nestingLevelDto = getLastParent(resourceMetaDataDto)
 
         val storageObject = storageRepository.findById(nestingLevelDto.uuid)
             .orElseThrow { ResourceNotFoundException("Resource not found in path='${resourceMetaDataDto.path}'") }

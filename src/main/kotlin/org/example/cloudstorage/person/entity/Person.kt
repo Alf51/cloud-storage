@@ -2,7 +2,6 @@ package org.example.cloudstorage.person.entity
 
 import jakarta.persistence.*
 import org.example.cloudstorage.storage.entity.StorageObject
-import java.io.Serializable
 
 @Entity
 @Table(name = "Persons")
@@ -11,16 +10,16 @@ class Person {
     @Column(name = "id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null;
+    var id: Long? = null
 
     @Column(name = "login")
-    var login: String? = null;
+    var login: String? = null
 
     @Column(name = "name")
-    var name: String? = null;
+    var name: String? = null
 
     @Column(name = "password")
-    var password: String? = null;
+    var password: String? = null
 
     @ElementCollection(targetClass = Role::class, fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)

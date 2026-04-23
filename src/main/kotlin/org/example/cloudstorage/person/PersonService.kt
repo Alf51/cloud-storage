@@ -63,6 +63,6 @@ class PersonService(
     }
 
     companion object {
-        val LOG: Logger = LoggerFactory.getLogger(PersonService::class.java);
+        val LOG: Logger = LoggerFactory.getLogger(PersonService::class.java)
     }
 }
