@@ -28,10 +28,11 @@
 
 ```bash
 git clone [https://gitlab.com/Alf51/cloud-storage.git](https://gitlab.com/Alf51/cloud-storage.git)
+```
 
 ```bash
 git clone [https://gitlab.com/Alf51/client-cloud-storage.git](https://gitlab.com/Alf51/client-cloud-storage.git)
-
+```
 
 ### 2. Настройка окружения
 Обязательно ! Проставить значение `CLIENT_REPO_PATH` в файле .env (путь к папке с фронтендом (там, где лежит Dockerfile фронтенда)) и при необходимости проставить значения для остальных переменных.
@@ -42,6 +43,7 @@ git clone [https://gitlab.com/Alf51/client-cloud-storage.git](https://gitlab.com
 В корневой папке бэкенда ввести команду:
 ```bash
 docker compose -f docker-compose-local.yml up -d
+```
 
 По умолчанию сервис доступен на http://localhost:5173/
 
