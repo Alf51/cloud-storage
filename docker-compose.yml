@@ -44,8 +44,7 @@ services:
     image: registry.gitlab.com/alf51/client-cloud-storage/frontend
     ports:
       - "${FRONTEND_PORT}:80"
-    depends_on:
-      - cloud-storage
+    restart: always
 
   cloud-storage:
     image: registry.gitlab.com/alf51/cloud-storage/backend:latest
