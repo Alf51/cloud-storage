@@ -40,5 +40,6 @@ out/
 .kotlin
 
 .env prod
+.env local
 
 /testFiles
