@@ -27,11 +27,11 @@
 Склонируйте бэкенд и фронтенд в рабочую директорию:
 
 ```bash
-git clone [https://gitlab.com/Alf51/cloud-storage.git](https://gitlab.com/Alf51/cloud-storage.git)
+git clone https://gitlab.com/Alf51/cloud-storage.git
 ```
 
 ```bash
-git clone [https://gitlab.com/Alf51/client-cloud-storage.git](https://gitlab.com/Alf51/client-cloud-storage.git)
+git clone https://gitlab.com/Alf51/client-cloud-storage.git
 ```
 
 ### 2. Настройка окружения
