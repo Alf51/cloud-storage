@@ -39,6 +39,6 @@ out/
 ### Kotlin ###
 .kotlin
 
-.env
+.env prod
 
 /testFiles
