@@ -1,0 +1,24 @@
+FROM eclipse-temurin:21-jdk-alpine AS builder
+WORKDIR /app
+
+COPY gradlew .
+COPY gradle/ gradle/
+COPY build.gradle.kts .
+COPY settings.gradle.kts .
+
+RUN chmod +x gradlew
+RUN ./gradlew dependencies --no-daemon
+COPY src/ src/
+RUN ./gradlew clean build -x test --no-daemon
+WORKDIR /layers
+RUN java -Djarmode=layertools -jar /app/build/libs/cloud-storage-1.0.jar extract
+
+FROM bellsoft/liberica-runtime-container:jre-21-slim-musl
+WORKDIR /workspace
+
+COPY --from=builder /layers/dependencies/ ./
+COPY --from=builder /layers/snapshot-dependencies/ ./
+COPY --from=builder /layers/spring-boot-loader/ ./
+COPY --from=builder /layers/application/ ./
+
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
