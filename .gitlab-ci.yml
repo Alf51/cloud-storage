@@ -64,4 +64,5 @@ build-docker-backend:
 
     - echo "Отправляем образы на витрину гита..."
     - docker push $CI_REGISTRY_IMAGE/backend:$VERSION
+    - docker push $CI_REGISTRY_IMAGE/backend:latest
 
