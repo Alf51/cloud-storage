@@ -15,7 +15,7 @@
 
 **Фронтенд:** * **Фреймворк:** React + TypeScript + Vite
 * **Стейт-менеджер:** MobX
-* **Репозиторий:** [client-cloud-storage](https://gitlab.com/Alf51/client-cloud-storage)
+* **Репозиторий:** [client-cloud-storage](https://github.com/Alf51/client-cloud-storage/)
 
 ---
 
